@@ -9,6 +9,8 @@ from swiss.experiments import oracle_ev_leg as el
 from swiss.experiments import oracle_pvbat as o
 
 ROOT = el.ROOT
+EV_RAW = os.path.join(ROOT, 'data', 'raw', 'ekz', 'extracted', 'smart_meter_data', f'{el.EV_METER}.csv')
+needs_ev_raw = pytest.mark.skipif(not os.path.exists(EV_RAW), reason='raw EKZ EV meter not present (git-ignored download, docs/reproduction.md section 2)')
 
 
 @pytest.fixture(scope='module')
@@ -16,6 +18,7 @@ def inp():
     return o.Inputs()
 
 
+@needs_ev_raw
 def test_ev_windows_deliver_the_measured_energy_and_respect_power(inp):
     ev, info = el.build_ev(inp)
     e = ev[1]
@@ -27,6 +30,7 @@ def test_ev_windows_deliver_the_measured_energy_and_respect_power(inp):
         assert en <= el.P_EV_KW * (b - a) + 1e-9
 
 
+@needs_ev_raw
 def test_flexible_ev_delivers_each_window_energy_and_never_costs_more(inp):
     n = 1500
     ev, _ = el.build_ev(inp, n)

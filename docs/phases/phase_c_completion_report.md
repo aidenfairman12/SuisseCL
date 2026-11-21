@@ -1,13 +1,13 @@
 # Phase C completion report — future climate, cooling adoption and control (approved at the phase gate on 2026-11-20, D-056)
 
-Date: 2026-11-19 · Status: draft by the agent; the owner has not yet reviewed it. Interpretation is marked "agent's reading". Every number below is taken from a generated result file or report (file names in brackets); none is typed from memory. Phase C was executed on the owner's chat instruction of 2026-11-19 (D-048); nothing is pushed.
+Date: 2026-11-19, reconciled 2026-11-21 · Status: **Phase C implemented and approved on 2026-11-20 (D-056); published to the repository and the public dashboard.** Interpretation is marked "reading". Every number below is taken from a generated result file or report (file names in brackets); none is typed from memory. Phase C was executed on the owner's instruction of 2026-11-19 (D-048). Section 15 records how the points open at the gate were settled; the body is the report as approved.
 
 ## 1. Summary
 ### 1.1 What was built
 - **Climate scenarios** for Kloten from CH2025 (MeteoSwiss, CC BY 4.0): typical warmed years for +1.5, +2.0 and +3.0 C global warming, built as monthly delta changes anchored on the observed 2023 hourly series, plus 7-day heat-wave variants (p95 and p99 spells from the CH2025 model chains) inserted over the July test week; scenario PV series (`swiss/pipeline/build_climate.py`, `climate_scenarios.md`).
 - **Cooling** as a mode of the single-node RC building model and of CityLearn (M-006), and a second archetype with room units (two-zone model, M-007); exact optimum with cooling (ALG-012), cooling-aware thermostat, PV rule and receding-horizon MPC (ALG-013), climate impact metrics (`swiss/experiments/climate_metrics.py`).
 - **Scenario matrix:** 26 cells for the central archetype A (six weather scenarios x adoption none, low, medium, high, plus two alternative-high cells), 20 cells for the room-unit archetype B (`climate_matrix.md`, `climate_matrix_ru.md`, `climate_archetypes.md`), robustness runs of the MPC on the heat-wave cells.
-- **Dashboard** pages Climate, Cooling matrix, Scenario explorer and Houses (milestone 7b68d35); room-unit data were not yet in the dashboard when this draft was written.
+- **Dashboard** pages Climate, Cooling matrix, Scenario explorer and Houses (milestone 7b68d35); room-unit (archetype B) cells were added to the Cooling page afterwards; the District view later gained full-year Phase C scenarios (section 15).
 - **Registers:** SRC-014, DER-023 to DER-027, TR-018 to TR-020, M-006, M-007, A-032 to A-047, A-050 to A-061, ISS-043 to ISS-052, ALG-012, ALG-013, EXP-021 to EXP-026, D-048 to D-055.
 
 ### 1.2 Headline results (central archetype A unless stated; `climate_matrix.md`, `climate_summary.json`)
@@ -34,8 +34,8 @@ Cooling energy per building is a model output with unsourced parameters; no meas
 | C7 Transferability and robustness | Partly | The Phase B RL learners were not re-run (none beat its reference in Phase B); MPC robustness to training weather and to forecast weather error tested on the heat-wave cells |
 
 ## 3. Acceptance criteria
-Plan section 8.3: (1) historical and future climates represented: met. (2) climate inputs and hourly processing documented: met. (3) cooling modeled transparently: met (parameters unsourced). (4) three adoption scenarios: met (defaults). (5) heating-only and mixed districts comparable: met. (6) seasonal and peak metrics: met at district level; a per-building summer peak is not stored (partly). (7) controller performance compared across scenarios: met for classical controllers, RL not run. (8) assumptions traceable: met in the registers; the audit-bundle freshness is restored only by the final rebuild on a clean tree (pending). (9) validation limits documented: met. (10) reproducible: partly; the CH2025 download is a manual step with recorded hashes, the matrix commands are in `docs/reproduction.md`, a clean-clone reproduction was not run.
-Proposal section 8: climates and heat waves (met); cooling replay-exact (met for the action mapping, not the physics, ISS-048, ISS-051); three adoption levels plus heating-only (met); metrics for every cell (met, per-building summer peak absent); ceiling, PV rule and MPC per cell (met); assumptions registered from A-032 (met); reproducible from scripts (partly); dashboard shows the matrix (met for archetype A, archetype B pending).
+Plan section 8.3: (1) historical and future climates represented: met. (2) climate inputs and hourly processing documented: met. (3) cooling modeled transparently: met (parameters unsourced). (4) three adoption scenarios: met (defaults). (5) heating-only and mixed districts comparable: met. (6) seasonal and peak metrics: met at district level; a per-building summer peak is not stored (partly). (7) controller performance compared across scenarios: met for classical controllers, RL not run. (8) assumptions traceable: met in the registers; the audit bundle is rebuilt on a clean committed tree after every change (done). (9) validation limits documented: met. (10) reproducible: partly; the CH2025 download is a manual step with recorded hashes, the matrix commands are in `docs/reproduction.md`, a clean-clone check was run on 2026-11-21 (`docs/reproduction.md` section 7).
+Proposal section 8: climates and heat waves (met); cooling replay-exact (met for the action mapping, not the physics, ISS-048, ISS-051); three adoption levels plus heating-only (met); metrics for every cell (met, per-building summer peak absent); ceiling, PV rule and MPC per cell (met); assumptions registered from A-032 (met); reproducible from scripts (partly); dashboard shows the matrix (met for both archetypes).
 
 ## 4. Climate datasets and scenario selection (`climate_scenarios.md`)
 - **Source:** CH2025 DAILY-LOCAL, station Zuerich / Kloten, 20 files plus 2 metadata files (SHA-256 in SRC-014); 24 to 26 regional climate model chains, 30 model-years each, 365-day calendar, bias-adjusted by quantile mapping to 1991-2020.
@@ -73,7 +73,7 @@ Every cell is an S3 district (assumed PV 1 kWp ratio, battery 1 kWh/kWp, RC buil
 - **Added consumption** (central, thermostat, `climate_matrix.md` section 3): cooling electricity 1,072 to 4,535 kWh in the standard levels (alternative high 10,809 to 11,763 kWh); heating electricity changes by 9 to 22 kWh in the same cells (the cooled building also changes the district heating slightly).
 - **Mitigation by PV:** section 4 of the matrix report lists PV direct, battery and grid shares per cell; with the heat-pump-first rule PV covers 95 to 99 % (thermostat) because cooling is served before other loads.
 - **Spill-over to the grid:** added import 161 to 1,240 kWh (thermostat, standard levels) and added export reduction 857 to 3,317 kWh; most of the cooling electricity replaces exported PV. Per-house numbers (SFH and MFH) are in the cell JSONs and on the dashboard Houses page, not reproduced here.
-- **Agent's reading:** in this model, cooling a district that already has PV and a battery changes the grid mainly by reducing exports, not by adding peaks; this depends on cooling being small (ISS-048) and on the PV and battery assumptions.
+- **Reading:** in this model, cooling a district that already has PV and a battery changes the grid mainly by reducing exports, not by adding peaks; this depends on cooling being small (ISS-048) and on the PV and battery assumptions.
 
 ## 10. Robustness (`climate_matrix.md` section 5)
 - Forecasters trained on 2023 only against trained on the scenario year: MPC share 76 % against 75 % (+3.0 C), 77 % against 77 % (+2.0 C and historical), as expected, since heating and cooling come from the RC model with known weather.
@@ -86,21 +86,23 @@ Every cell is an S3 district (assumed PV 1 kWp ratio, battery 1 kWh/kWp, RC buil
 - One station, 2023 weather plus deltas; the heat waves come from model chains made hourly (ISS-043, ISS-044).
 - The exact optima are perfect-foresight upper bounds. Replay checks the action mapping only (ISS-048, ISS-051).
 
-## 12. Scientific implications (agent's reading, for the owner's review)
+## 12. Scientific implications (reading)
 What the results support: within this model, the share of the bill that flexibility can save rises with warming (15.96 % to 17.68 %, mostly because the bill falls with heating); a forecast-based planner captures about three quarters of it and a PV rule about two fifths; cooling adds little electricity compared with the heating saved; PV covers most of it; the optimum's summer peak rises by 1 to 4 kW with cooling at +3.0 C but falls with warming overall; thermal mass is worth about 1.4 to 2.6 points depending on adoption assignment. What they do not support: a prediction of Swiss cooling demand, a claim about real buildings (no cooling data, synthetic load, unsourced device parameters), or a ranking of adoption levels (a level is a building choice, ISS-049 and the alternative-high cells show the dependence).
 
 ## 13. Provenance and registry status
-SRC-014, DER-023 to DER-027, TR-018 to TR-020, M-006, M-007, ALG-012, ALG-013, A-032 to A-047 and A-050 to A-061, ISS-043 to ISS-052, EXP-021 to EXP-026, D-048 to D-055. Commits: 5fbaf2d (climate pipeline and cooling), 3c804fd and 392c287 (dashboard Phase B and forecast error), 8822bbe (matrix), 7b68d35 (dashboard Phase C), 46267cc (registers), e167f2c (room units). The audit bundle must be rebuilt on a clean committed tree to restore freshness and the registry lint.
+SRC-014, DER-023 to DER-027, TR-018 to TR-020, M-006, M-007, ALG-012, ALG-013, A-032 to A-047 and A-050 to A-061, ISS-043 to ISS-052, EXP-021 to EXP-026, D-048 to D-055. Commits: 5fbaf2d (climate pipeline and cooling), 3c804fd and 392c287 (dashboard Phase B and forecast error), 8822bbe (matrix), 7b68d35 (dashboard Phase C), 46267cc (registers), e167f2c (room units). The audit bundle is rebuilt on a clean committed tree after each change; the registry audit (`swiss/validation/audit_registries.py`) passes.
 
 ## 14. Repository changes and reproduction
 New modules: `swiss/pipeline/build_climate.py`, `build_climate_datasets.py`; `swiss/experiments/oracle_climate.py`, `climate_controllers.py`, `climate_matrix.py`, `climate_robust.py`, `climate_metrics.py`, `climate_archetypes.py`; extended `swiss/models/rc_building.py`, `swiss/citylearn_build/{rc_dynamics,build_dataset}.py`, `swiss/pipeline/build_pv.py`; dashboard `swiss/dashboard/phase_c.py`, `climate_series.py` and four web pages; cluster scripts `swiss/hpc/{climate_task.sbatch,submit_climate_matrix.sh,deploy_climate.sh}` (written, not run). Results: `swiss/experiments/climate_results/`, `climate_results_ru/`, generated reports in `docs/experiments/validation_reports/`. Reproduction commands are in `docs/reproduction.md` (CH2025 download is manual, hashes in SRC-014; matrix 75 minutes on 11 workers for archetype A and 42 minutes on 10 single-thread workers for archetype B).
 
-## 15. Open decisions for the owner
-1. Adoption levels (10.9, 30.4, 52.2 %), the building assignment and the 26 C set point (A-042, A-044) were not explicitly confirmed. Sources for the levels were searched on 2026-11-19: they support about 10 % and 50 % as endpoints and give no basis for 30 % or for which buildings are cooled (see section on adoption and A-044).
-2. The wording of the dashboard findings, the Overview scope text and the story verdict (agent drafts).
-3. Pushing to the repository and updating the public deployment (not done).
-4. Whether to extend the model with reversible heat-pump supply-temperature variants and ground-source passive cooling (deferred), measured household loads, and shading or ventilation.
-5. Whether to run the matrix again on the cluster with the written scripts if a larger design is wanted.
+## 15. Points open at the gate and how they were settled
+1. **Adoption levels, building assignment and the 26 C set point** (A-042, A-044): accepted at approval as labelled assumptions, not sourced values (D-056). They remain assumptions on every page that uses them.
+2. **Wording of the dashboard findings and the overview scope text:** revised and published with the portfolio version of the dashboard (story landing, phase labels on every page, known-limitations tab on the Audit page).
+3. **Publishing:** the repository and the public dashboard (https://suisse-cl.vercel.app/) were updated after approval.
+4. **Model extensions** (reversible heat-pump supply-temperature variants, ground-source passive cooling, measured household loads, shading and ventilation): not done; listed as future work.
+5. **Cluster re-run of the matrix:** not needed; the local runs are final (D-053). The cluster scripts stay in `swiss/hpc/` unrun.
 
-## 16. Stop
-Phase C is implemented and awaits the owner's review. No further phase is started.
+Added after approval: full-year District-view scenarios for Phase B (S3) and Phase C (+2.0 C heat-wave year, medium adoption, and the alternative-high assignment with the three houses and two apartment buildings cooled), exported by `swiss/contract/export_scenarios.py` under data contract 1.1.0.
+
+## 16. Close
+Phase C is complete and approved (D-056). The project ends with Phase C; no further phase is planned.

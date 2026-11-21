@@ -120,6 +120,7 @@ Every issue is closed: resolved by a decision, superseded, or accepted as a docu
 | ISS-040 | (update 2026-11-20, close-out) | Forecast error from the synthetic household load is disclosed with the MPC results. | | Accepted limitation | |
 | ISS-041 | (update 2026-11-20, close-out) | Stochastic MPC is reported as a negative result; headline MPC figures use the deterministic planner. | | Accepted limitation | |
 | ISS-042 | (update 2026-11-20, close-out) | The S2 MARLISA cell stays empty; the other learning-controller cells did not beat their reference, so a rerun would not change the conclusion. | | Accepted limitation | |
+| ISS-042 | (update 2026-11-21, rerun) | The three S2 MARLISA runs were rerun with the same arguments and 64 GB (`swiss/hpc/submit_marlisa_s2.sh`, jobs 22994550, 22994558, 22994560); all finished 100,128 steps with a peak of 8.8 to 9.4 GiB (Slurm MaxRSS), so the 8 GB request was too small. S2 MARLISA: bill +6.6 ± 0.6 % against the zero-action reference (3 seeds), like the other learners; the S2 cell is filled and the Phase B conclusion is unchanged. | | Resolved | |
 | ISS-043 | (update 2026-11-20, close-out) | Heat-wave spells are chosen by percentile, as documented (D-049). | | Accepted limitation | |
 | ISS-044 | (update 2026-11-20, close-out) | The hw99 spell rule (D-049) was accepted with the Phase C approval (D-056). | | Resolved | |
 | ISS-045 | (update 2026-11-20, close-out) | Handled as documented in climate_scenarios.md. | | Accepted limitation | |

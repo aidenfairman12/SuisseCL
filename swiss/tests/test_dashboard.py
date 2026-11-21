@@ -40,7 +40,7 @@ def meta():
 
 @pytest.mark.parametrize('path,id_col,n', [
     ('docs/data/transformation_log.md', 'ID', 20),
-    ('docs/decisions/issues_and_risks.md', 'ID', 127),     # 127 rows incl. update rows
+    ('docs/decisions/issues_and_risks.md', 'ID', 128),     # 128 rows incl. update rows
     ('docs/decisions/decision_log.md', 'ID', 65),
     ('docs/decisions/assumptions_log.md', 'ID', 59),
     ('docs/models/model_registry.md', 'ID', 7),
@@ -555,8 +555,9 @@ def test_phase_b_rl_rows_and_limitations(ctrl):
     s = json.load(open(p('swiss/experiments/rl_results/phase_b_summary.json')))
     row = next(r for r in ctrl['scenarios']['s2']['rows'] if r['id'] == 'rl_sac_central')
     assert row['n'] == s['s2_sac_central']['n'] and row['saving_pct'] == pytest.approx(-sum(s['s2_sac_central']['bill raw']) / len(s['s2_sac_central']['bill raw']))
-    assert next(r for r in ctrl['scenarios']['s2']['rows'] if r['id'] == 'rl_marlisa')['saving_pct'] is None      # three S2 MARLISA runs ran out of memory
-    assert [x['id'] for x in ctrl['limitations']] == ['ISS-032', 'ISS-034', 'ISS-040', 'ISS-041', 'ISS-042', 'A-028', 'A-029', 'A-030', 'A-031']
+    marl = next(r for r in ctrl['scenarios']['s2']['rows'] if r['id'] == 'rl_marlisa')      # S2 MARLISA rerun at 64 GB (ISS-042)
+    assert marl['n'] == 3 and marl['saving_pct'] == pytest.approx(-sum(s['s2_marlisa']['bill raw']) / 3)
+    assert [x['id'] for x in ctrl['limitations']] == ['ISS-032', 'ISS-034', 'ISS-040', 'ISS-041', 'A-028', 'A-029', 'A-030', 'A-031']
     assert all(x['title'] for x in ctrl['limitations'])
 
 

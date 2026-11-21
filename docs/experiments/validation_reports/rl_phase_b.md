@@ -28,7 +28,7 @@ Exact optimum on the test weeks: saves 14.55 % of the 3046 CHF reference bill (y
 | pv_rule_r0.2 | - | -5.58 % | -5.49 % | -12.11 % | -2.03 % | 0.0 |
 | sac_central | 3 | +3.00 ± 0.55 % | +2.74 ± 0.48 % | +1.54 ± 0.43 % | +3.68 ± 7.74 % | 0.0 |
 | sac_decentral | 3 | +6.31 ± 0.65 % | +6.27 ± 0.81 % | +5.39 ± 1.23 % | +10.18 ± 4.50 % | 0.0 |
-| marlisa | 0 | pending (no finished run) | | | | |
+| marlisa | 3 | +6.63 ± 0.56 % | +6.44 ± 0.69 % | +5.83 ± 0.98 % | +14.15 ± 8.06 % | 0.0 |
 
 ## S3 (+ RC thermal model, comfort)
 

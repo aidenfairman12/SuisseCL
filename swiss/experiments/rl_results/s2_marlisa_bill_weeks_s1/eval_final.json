@@ -1,0 +1,289 @@
+{
+ "aggregate": {
+  "import_kwh": 26145.913809400052,
+  "cost_chf": 3266.1714272567297,
+  "cost_corrected_chf": 3265.0266253403147,
+  "cost_corrected_chf_min": 3264.8574751503984,
+  "cost_corrected_chf_max": 3265.1333706057962,
+  "stored_change_kwh_th": 55.519198125641424,
+  "highest_hour_kw": 82.21230483055115,
+  "mean_weekly_peak_kw": 54.96451609954238,
+  "mean_daily_peak_kw": 44.17174980017756,
+  "high_tariff_import_share": 0.3238638458807072,
+  "carbon_weighted_import": 1713.6766958222522,
+  "reward_sum": -1769.9400475237335,
+  "windows": 8,
+  "export_kwh": 12593.715613413602,
+  "pv_generation_kwh": 19667.649941336364,
+  "comfort_cold_kh": 0.0,
+  "import_cost_chf": 4273.6686763298185
+ },
+ "windows": [
+  {
+   "import_kwh": 6394.5619650781155,
+   "cost_chf": 1061.0402273155298,
+   "import_cost_chf": 1066.7994803525057,
+   "export_kwh": 71.99066296219826,
+   "pv_generation_kwh": 213.1174011491239,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": 4.887845396995545,
+   "peak_kw": 80.89285278320312,
+   "high_tariff_import_kwh": 2610.4476152062416,
+   "carbon_weighted_import": 745.68324525043,
+   "daily_peaks_kw": [
+    60.53006532788277,
+    64.4267315864563,
+    61.09427624940872,
+    64.19159972667694,
+    53.82335436344147,
+    80.89285278320312,
+    79.54416036605835
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 22.26772502033598,
+   "terminal_value_chf": {
+    "low": 2.213704154645675,
+    "mean": 2.441343404846542,
+    "high": 2.802064062857148
+   },
+   "reward": -544.7669033016707
+  },
+  {
+   "import_kwh": 3334.552948117256,
+   "cost_chf": 396.49184335839743,
+   "import_cost_chf": 535.3451636828183,
+   "export_kwh": 1735.6665040552616,
+   "pv_generation_kwh": 3173.866717664525,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": -1.530113792419435,
+   "peak_kw": 63.96112024784088,
+   "high_tariff_import_kwh": 837.373624779284,
+   "carbon_weighted_import": 220.24292662180997,
+   "daily_peaks_kw": [
+    39.23824691772461,
+    63.96112024784088,
+    44.531508684158325,
+    47.12838876247406,
+    39.714913964271545,
+    49.19291400909424,
+    45.91617727279663
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 12.822276835812627,
+   "terminal_value_chf": {
+    "low": 0.4574084532407836,
+    "mean": 0.5044446017309765,
+    "high": 0.5789788062615893
+   },
+   "reward": -218.97176703229044
+  },
+  {
+   "import_kwh": 2746.645312592387,
+   "cost_chf": 306.98462956219157,
+   "import_cost_chf": 445.82658738880593,
+   "export_kwh": 1735.5244728326797,
+   "pv_generation_kwh": 3025.404475564137,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": -29.419821991741657,
+   "peak_kw": 49.85725572705269,
+   "high_tariff_import_kwh": 811.4116960912943,
+   "carbon_weighted_import": 182.96100695034315,
+   "daily_peaks_kw": [
+    42.688457012176514,
+    39.72209361195564,
+    43.73809677362442,
+    49.85725572705269,
+    39.81133949756622,
+    45.84411311149597,
+    39.609746873378754
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 5.251531628978259,
+   "terminal_value_chf": {
+    "low": -4.167038099916503,
+    "mean": -4.5955422551048795,
+    "high": -5.274556531787996
+   },
+   "reward": -171.47548785376037
+  },
+  {
+   "import_kwh": 1558.5971746072173,
+   "cost_chf": -44.10495068437237,
+   "import_cost_chf": 242.79430125438793,
+   "export_kwh": 3586.2406492345035,
+   "pv_generation_kwh": 4930.2063881754875,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": 0.4478324543535699,
+   "peak_kw": 26.746647655963898,
+   "high_tariff_import_kwh": 205.6356619000435,
+   "carbon_weighted_import": 58.73649681994989,
+   "daily_peaks_kw": [
+    26.154838234186172,
+    22.785407304763794,
+    26.746647655963898,
+    23.981951773166656,
+    26.21128088235855,
+    24.766848385334015,
+    26.29133129119873
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 10.960161929041153,
+   "terminal_value_chf": {
+    "low": 0.42293086264036256,
+    "mean": 0.46642161738110527,
+    "high": 0.5353377364318207
+   },
+   "reward": -2.1438737527167113
+  },
+  {
+   "import_kwh": 1810.1012667417526,
+   "cost_chf": 119.37354240459194,
+   "import_cost_chf": 285.95161981505146,
+   "export_kwh": 2082.225967630744,
+   "pv_generation_kwh": 3005.8757050074637,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": 8.768786184549331,
+   "peak_kw": 35.89587652683258,
+   "high_tariff_import_kwh": 338.28447926044464,
+   "carbon_weighted_import": 62.60073798600638,
+   "daily_peaks_kw": [
+    32.823767960071564,
+    35.89587652683258,
+    32.90207761526108,
+    30.279414027929306,
+    31.470523416996002,
+    20.14251933991909,
+    26.50152748823166
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 3.2035537905063567,
+   "terminal_value_chf": {
+    "low": 1.448090345383948,
+    "mean": 1.5970001261938773,
+    "high": 1.8329648557849958
+   },
+   "reward": -79.67218458354293
+  },
+  {
+   "import_kwh": 1928.3614800907671,
+   "cost_chf": 137.28355457578036,
+   "import_cost_chf": 308.49701691065167,
+   "export_kwh": 2140.168279185891,
+   "pv_generation_kwh": 3221.77767669037,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": -2.6531732943952084,
+   "peak_kw": 33.098312973976135,
+   "high_tariff_import_kwh": 456.9653539247811,
+   "carbon_weighted_import": 59.080847913738346,
+   "daily_peaks_kw": [
+    33.098312973976135,
+    28.870030283927917,
+    27.665530890226364,
+    27.85908979177475,
+    30.043715924024582,
+    25.109791815280914,
+    30.99730557203293
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 10.860519296028464,
+   "terminal_value_chf": {
+    "low": -0.023751004869883574,
+    "mean": -0.026193364174649347,
+    "high": -0.030063564303739576
+   },
+   "reward": -84.36777672265404
+  },
+  {
+   "import_kwh": 3255.18465924263,
+   "cost_chf": 452.2782612123487,
+   "import_cost_chf": 538.1505553921459,
+   "export_kwh": 1073.4036772474647,
+   "pv_generation_kwh": 1697.582542207092,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": 10.908644195273519,
+   "peak_kw": 67.05175805091858,
+   "high_tariff_import_kwh": 1206.1316044032574,
+   "carbon_weighted_import": 103.76262016641834,
+   "daily_peaks_kw": [
+    50.88800501823425,
+    46.80676144361496,
+    32.79665690660477,
+    59.505696058273315,
+    67.05175805091858,
+    60.773799538612366,
+    49.84874412417412
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": 5.556042482792962,
+   "terminal_value_chf": {
+    "low": 1.9443397448987647,
+    "mean": 2.1442797597989696,
+    "high": 2.461107783410063
+   },
+   "reward": -241.6123505005034
+  },
+  {
+   "import_kwh": 5117.909002929926,
+   "cost_chf": 836.8243195122627,
+   "import_cost_chf": 850.3039515334515,
+   "export_kwh": 168.4954002648592,
+   "pv_generation_kwh": 399.81903487816453,
+   "comfort_cold_kh": 0.0,
+   "battery_stored_change_kwh": -1.8745222955942147,
+   "peak_kw": 82.21230483055115,
+   "high_tariff_import_kwh": 2001.4661648124456,
+   "carbon_weighted_import": 280.6088141135561,
+   "daily_peaks_kw": [
+    62.891634583473206,
+    52.18521988391876,
+    45.55281960964203,
+    61.575098752975464,
+    55.06981825828552,
+    60.40446972846985,
+    82.21230483055115
+   ],
+   "steps": 168,
+   "stored_change_kwh_th": -15.402612857854361,
+   "terminal_value_chf": {
+    "low": -1.257627805089591,
+    "mean": -1.3869519742571645,
+    "high": -1.5918810423227039
+   },
+   "reward": -426.9297037765947
+  }
+ ],
+ "vs_zero": {
+  "import_kwh_vs_zero_pct": 6.612767203430514,
+  "cost_chf_vs_zero_pct": 7.230864006991866,
+  "highest_hour_kw_vs_zero_pct": 25.405829121665736,
+  "mean_daily_peak_kw_vs_zero_pct": 3.620875522436373,
+  "carbon_weighted_import_vs_zero_pct": 5.2027623826128355,
+  "cost_corrected_vs_zero_pct": 7.1932792992237315,
+  "cost_corrected_vs_zero_pct_min": 7.187725971293579,
+  "cost_corrected_vs_zero_pct_max": 7.196783826558306,
+  "high_tariff_share_points_vs_zero": 1.199060088215581,
+  "reward_sum_vs_zero": -128.8164211261219
+ },
+ "stopped_by": "steps",
+ "steps_trained": 100128,
+ "seconds": 16418,
+ "zero_action": {
+  "import_kwh": 24524.186450868845,
+  "cost_chf": 3045.9247507730265,
+  "cost_corrected_chf": 3045.9247507730265,
+  "cost_corrected_chf_min": 3045.9247507730265,
+  "cost_corrected_chf_max": 3045.9247507730265,
+  "stored_change_kwh_th": 0.0,
+  "highest_hour_kw": 65.55700433254242,
+  "mean_weekly_peak_kw": 48.66921266540885,
+  "mean_daily_peak_kw": 42.62823449181659,
+  "high_tariff_import_share": 0.3118732449985514,
+  "carbon_weighted_import": 1628.9274701644874,
+  "reward_sum": -1641.1236263976116,
+  "windows": 8,
+  "export_kwh": 11886.285180725157,
+  "pv_generation_kwh": 19667.649941336364,
+  "comfort_cold_kh": 0.0,
+  "import_cost_chf": 3996.8275652310385
+ }
+}

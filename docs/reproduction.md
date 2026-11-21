@@ -17,7 +17,7 @@ Place originals under `data/raw/` (gitignored). All public, no accounts:
 | `data/raw/energy_charts/` | `cl/bin/python -I swiss/pipeline/download_energy_charts.py 2023` (72 requests, ~40 min, rate limited to 2/min; `all` adds 2016-17, ~2 h) | CC BY 4.0, attribution energy-charts.info |
 | `data/raw/energy_charts/dayahead_ch_2023.json` (Phase B) | `curl -s "https://api.energy-charts.info/price?bzn=CH&start=2022-12-31T23:00Z&end=2023-12-31T22:59Z" -o data/raw/energy_charts/dayahead_ch_2023.json` (153 KB, 1 request) | CC BY 4.0 from Bundesnetzagentur \| SMARD.de, stated in the API documentation (SRC-012) |
 | `data/raw/ch2025_klo/` (Phase C, manual) | CH2025 DAILY-LOCAL for Kloten, 20 files from `https://rgw.cscs.ch/mchogd:cscs.meteoswiss.ogd.climate/ogd-climate-scenarios-ch2025/klo/ogd-climate-scenarios-ch2025_klo_<variable>_<level>.csv` with `<variable>` in tas, tasmin, tasmax, rsds, hurs and `<level>` in ref91-20, gwl1.5, gwl2.0, gwl3.0 (27 MB with the two metadata files `.../ogd-climate-scenarios-ch2025_meta_stations.csv` and `..._meta_parameters.csv` one level up); fetched with `curl -f -o` per file, not scripted; the SHA-256 of every file is in `docs/data/data_source_registry.csv` (SRC-014) and in `data/raw/ch2025_klo/SHA256SUMS.txt` (`cd data/raw/ch2025_klo && shasum -a 256 *.csv > SHA256SUMS.txt`) | CC BY 4.0; citation required: MeteoSwiss & ETH Zurich (2025): Climate CH2025 - Daily Datasets, https://doi.org/10.18751/climate/scenarios/ch2025/data/1.0/ |
-| `data/raw/jasm/`, `data/raw/epfl/` | downloaded but **not used** by the Phase A pipeline (see completion report) | JASM has no stated licence (private use only, D-004) |
+| `data/raw/jasm/`, `data/raw/epfl/` | downloaded but **not used** by the pipeline (see the Phase A completion report, section 4) | JASM has no stated licence (private use only, D-004) |
 ## 3. Rebuild derived data
 ```bash
 bash swiss/run_pipeline.sh          # ~10 min (EKZ profiling reads 7 GB)
@@ -25,7 +25,7 @@ bash swiss/run_pipeline.sh          # ~10 min (EKZ profiling reads 7 GB)
 Order and transformation IDs are in the script header; outputs and hashes: `data/canonical/MANIFEST.sha256`.
 ## 4. Tests and experiments
 ```bash
-PYTHONPATH=. cl/bin/python -m pytest swiss/tests -q                       # 139 tests, ~3 min (incl. real rollouts)
+PYTHONPATH=. cl/bin/python -m pytest swiss/tests -q                       # 362 tests, about 20 min (incl. real year-long rollouts); without raw data 22 skip, see section 7
 PYTHONPATH=. cl/bin/python -I swiss/experiments/run_baselines.py         # ~4 min  (EXP-007..012)
 PYTHONPATH=. cl/bin/python -I swiss/experiments/run_sensitivity.py       # ~8 min (needs the swiss_sens_* datasets, see below)
 PYTHONPATH=. cl/bin/python -I swiss/validation/validate_phase_a.py       # ~1 min
@@ -63,10 +63,22 @@ PYTHONPATH=. cl/bin/python swiss/experiments/climate_matrix.py run [--workers 11
 PYTHONPATH=. cl/bin/python swiss/experiments/climate_matrix.py robust [--workers 11]    # robustness of the MPC on the heat-wave cells (about 35 min); same as climate_robust.py
 PYTHONPATH=. cl/bin/python swiss/experiments/climate_matrix.py aggregate                # swiss/experiments/climate_results/climate_summary.json and docs/experiments/validation_reports/climate_matrix.md
 cl/bin/python -I swiss/dashboard/climate_series.py [--workers 6]                        # heat-wave week rollouts for the scenario explorer (about 2 min)
-bash swiss/hpc/deploy_climate.sh; (on UBELIX) bash swiss/hpc/submit_climate_matrix.sh   # optional cluster run, prepared and not run (D-053)
+bash swiss/hpc/deploy_climate.sh; (on UBELIX) bash swiss/hpc/submit_climate_matrix.sh   # optional cluster run, written but not used (the local runs are final, D-053)
 ```
-Room-unit archetype (D-050): `climate_matrix.py ... --arch ru` and `build_climate_datasets.py --all-ru` (WP2b, documented in its own draft). After any Phase C change that touches registers or code, rebuild the audit bundle on a clean committed tree (`build_bundle.py`, `export_v1.py`) before running the dashboard freshness tests.
+Room-unit archetype (D-050): `climate_matrix.py ... --arch ru` and `build_climate_datasets.py --all-ru` (results in `docs/experiments/validation_reports/climate_matrix_ru.md` and `climate_archetypes.md`). After any Phase C change that touches registers or code, rebuild the audit bundle on a clean committed tree (`build_bundle.py`, `export_v1.py`) before running the dashboard freshness tests.
 ## 5. Randomness and determinism
-No stochastic element is used in Phase A and in the exact optima (HiGHS is deterministic here: repeated solves gave identical values); the RL runs of Phase B are stochastic (seeds 0 to 2: network initialisation, exploration, training windows); no stochastic element is used in Phase A (deterministic controllers, one episode). The apartment-composite draw is seeded (`SEED=20230101 + meter id`, D-006/D-015). Seed 0 in the CityLearn schema is unused.
+No stochastic element is used in Phase A (deterministic controllers, one episode) or in the exact optima (HiGHS is deterministic here: repeated solves gave identical values). The RL runs of Phase B are stochastic (seeds 0 to 2: network initialisation, exploration, training windows). The apartment-composite draw is seeded (`SEED=20230101 + meter id`, D-006/D-015). Seed 0 in the CityLearn schema is unused.
 ## 6. Known gaps in reproducibility
-End-to-end reproduction from a clean checkout has not been run; the rebuild step above was re-run on the existing tree and compared with the committed manifest (result in the completion report). Raw-data downloads depend on third-party availability (Zenodo, geo.admin.ch, Energy-Charts API). The Energy-Charts API may revise historical values.
+Raw-data downloads depend on third-party availability (Zenodo, geo.admin.ch, Energy-Charts API, the CH2025 bucket at CSCS); all answered on 2026-11-21. The Energy-Charts API may revise historical values, so a fresh download can differ from the hashed copy. The CH2025 files are fetched by hand (no script). The Phase B learning runs need the UBELIX cluster and are stochastic (section 5); their results are committed, not re-run. The full-year replay of the 15-minute programs was never run.
+## 7. Reproduction status (checked 2026-11-21 from a fresh clone of `main` at `643417c`)
+The check cloned the public repository from GitHub into an empty folder and created a new virtualenv from `swiss/requirements-lock.txt` (macOS, Python 3.11.5, Node 22). The four guards marked "fixed" below were changed in the same check.
+| Tier | Step | Needs | Result |
+|---|---|---|---|
+| 1. Clone only | `pip install -r swiss/requirements-lock.txt` | network | works, about 1 minute |
+| 1. Clone only | `cd web && npm ci && npm run build` (the public site) | network | works, about 30 s; every page builds from the committed bundle |
+| 1. Clone only | `audit_registries.py`, `lint.py --check-fresh` | nothing | pass; generated datasets that are git-ignored are listed as "not built", not as failures (fixed) |
+| 1. Clone only | `pytest swiss/tests` | the committed hourly datasets | 340 passed, 22 skipped, about 20 minutes; the skips are the tests that need raw data, the 15-minute data or the climate cells, plus two `RUN_SLOW` replays (fixed: two EV tests and the scenario freshness test now skip instead of failing without those files) |
+| 1. Clone only | experiments on the committed datasets (`run_baselines.py`, `oracle_*.py` for S0 to S3, `export_v1.py`, the Phase B part of `export_scenarios.py`) | the committed hourly datasets | not run as scripts in this check; the test suite runs real rollouts on these datasets and re-runs the Phase B scenario export, which matches the committed files byte for byte |
+| 2. Raw data | `bash swiss/run_pipeline.sh` | `data/raw/` (section 2: about 13 GB unpacked; HEAPO and EKZ from Zenodo, MeteoSwiss, Energy-Charts, CH2025 by hand) | works, about 12 minutes; every committed file under `data/interim/`, `data/canonical/` and `swiss/datasets/` is rebuilt **byte for byte** (git shows no change, `MANIFEST.sha256` identical); the git-ignored climate cells and 15-minute datasets match the earlier local build (cell `build_meta.json` files gain two descriptive fields from the current code) |
+| 2. Raw data | Phase C matrix (`climate_matrix.py run`, `robust`), `climate_series.py`, the Phase C part of `export_scenarios.py`, 15-minute optima (`oracle_q15.py`), EV scenarios (`oracle_ev_leg.py`) | the cell datasets or the raw EKZ files from tier 2 | not re-run in this check (hours of compute); results are committed and the scripts are the ones that produced them |
+| 3. Cluster | Phase B RL grid (`swiss/hpc/`) | UBELIX account, about 12 h a job | documented only; results committed in `swiss/experiments/rl_results/` |

@@ -1,6 +1,6 @@
 # Phase A completion report — Swiss heating baseline (for the phase approval gate)
 
-Date: 2026-11-17, refreshed 2026-11-18 · Plan: `master_plan.md` v1.0 · Status: **Phase A implemented and APPROVED by the owner on 2026-11-18 (D-031). Phase B authorised under the Phase B plan; Phase C not started.**
+Date: 2026-11-17, refreshed 2026-11-18 · Plan: `master_plan.md` v1.0 · Status: **Phase A implemented and APPROVED by the owner on 2026-11-18 (D-031). Phase B and Phase C followed and were approved on 2026-11-20 (D-057, D-056).**
 Code/data state: Phase A commits `615e8b4`…`2fe420b` plus the final documentation commit (see section 9), and later work on `main` through PR #8 (dashboard, data contract v1, mechanism check, decisions D-020…D-029).
 
 **Refresh 2026-11-18 (what changed since the first version):** (1) both pending items of 1.3 are closed: the EPFL check is done and the working defaults were accepted (D-026); (2) the issue register was brought up to date: 33 issues = 13 open limitations, 19 closed with evidence, 1 noted (section 7), and the decision statuses that later decisions settled were corrected (D-005, D-013a, D-014, D-014c, D-017); (3) reproduction was checked from a fresh clone of `main` (section 10); (4) the controller results gained an exact mechanism decomposition (section 6); (5) section 11c lists what changed for Phases B and C. The original assessments are unchanged unless a line says otherwise.
@@ -90,7 +90,7 @@ Commits: `615e8b4` docs tree; `f325273` pipeline + tests; `b068bf9` derived data
 Since this report: PRs #1 and #2 (audit dashboard), #3 (data contract v1: `swiss/contract/`, the bundles `web/public/bundle/sim` and `sim_full`, the mechanism check, decisions D-020…D-028), #4 to #7 (district, Overview, Results and navigation of the dashboard), #8 (water-heater flag, plain event wording, Results explanation, D-029) and this refresh. New directories: `swiss/contract/`, `web/`. The Phase A simulation code, data and results are unchanged; the dataset `schema.json` files now use `root_directory: "."` and all five datasets were rebuilt with every other file byte-identical.
 ## 10. Reproduction
 `docs/reproduction.md`; rebuild script `swiss/run_pipeline.sh`; tests `PYTHONPATH=. cl/bin/python -m pytest swiss/tests -q` (150 tests; all pass on the development machine. A fresh clone of `main` without `data/raw/` passed 146 and skipped 2 at `8863723`, checked 2026-11-17; the 2 skips need the licensed raw files, and the 2 tests added since pass on the development machine).
-## 11. Proposed modifications to Phases B and C (for your approval; nothing implemented)
+## 11. Proposed modifications to Phases B and C (as proposed at the Phase A gate; see the Phase B and C reports for what was done)
 **Phase B (15-min, PV, battery, tariffs, LEG, RC model, EV):**
 - *Reorder:* start with B1 data review and the unresolved items above (SFH PV status via returned energy, EKZ heat-pump type, HEAPO label convention).
 - *15-min pipeline (B2):* feasible now (15-min extracts already preserved); CityLearn at 900 s steps must be tested (not tried).
@@ -111,5 +111,5 @@ Since this report: PRs #1 and #2 (audit dashboard), #3 (data contract v1: `swiss
 - *PV and EV (B3, B8)* are unchanged: still blocked on ISS-021 (PV status) and ISS-026 (EV charging inside SFH-low's household electricity).
 - *Bundle size (D-028):* the full-year contract bundle is about 57 MB per regeneration; at 15 minutes it would be about four times larger, so chunking by month should be designed before Phase B (not decided).
 
-## 12. Stop
-Per plan 9.5 I stop here. I will not start Phase B or C without explicit authorization and an updated plan. The phase approval gate (plan 9.6) is yours: review this report and the proposals in sections 11 and 11c.
+## 12. Close
+Phase A is complete and approved (D-031). Phase B and Phase C followed; see `phase_b_completion_report.md` and `phase_c_completion_report.md`.

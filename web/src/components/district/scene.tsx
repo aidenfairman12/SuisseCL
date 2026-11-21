@@ -36,7 +36,6 @@ const LOTS: Record<SceneBuilding["type"], Lot[]> = {
   SFH: [{ x: 66, y: 46, w: 12, d: 10, h: 7 }, { x: 38, y: 44, w: 12, d: 10, h: 7 }, { x: 4, y: 38, w: 12, d: 10, h: 7 }],
   MFH: [{ x: 76, y: -4, w: 16, d: 12, h: 12 }, { x: 38, y: -4, w: 22, d: 14, h: 18 }, { x: 0, y: 0, w: 26, d: 16, h: 21 }],
 };
-const TREES: [number, number][] = [[100, 10], [104, 30], [14, 70], [30, 72], [-20, 0]];
 const RUNNING_KW = 0.5;
 
 const P = (x: number, y: number, z: number) => [OX + (x - y) * C * S, OY + (x + y) * 0.5 * S - z * S] as const;
@@ -107,7 +106,6 @@ export function Scene({ buildings, selected, onSelect }: { buildings: SceneBuild
       <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-[#fcfcfc] bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:18px_18px]">
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="Illustrative axonometric drawing of the six modeled buildings">
           <path d={drawn.map((x) => x.g.shadow).join(" ")} fill="#18181b" opacity={0.05} />
-          <path d={TREES.map(([tx, ty]) => { const [cx, cy] = P(tx, ty, 2.4); return `M${(cx - 11).toFixed(1)} ${cy.toFixed(1)} a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z`; }).join(" ")} fill="#eef2ee" stroke="#c8d3c8" strokeWidth={0.8} />
           {drawn.map(({ b, g }) => {
             const on = b.role === selected;
             const x = b.extras;

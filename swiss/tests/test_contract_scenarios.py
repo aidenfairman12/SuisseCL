@@ -257,8 +257,11 @@ def test_files_match_hashes_and_inputs_are_fresh(scn):
     d = os.path.join(BASE, scn['id'])
     for rel, h in scn['manifest']['files'].items():
         assert hashlib.sha256(open(os.path.join(d, rel), 'rb').read()).hexdigest() == h, f'{rel} changed after export'
-    stale = [f for f, h in scn['manifest']['inputs'].items() if hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).hexdigest() != h]
+    present = {f: h for f, h in scn['manifest']['inputs'].items() if os.path.exists(os.path.join(ROOT, f))}
+    stale = [f for f, h in present.items() if hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).hexdigest() != h]
     assert not stale, f'inputs changed since the export (regenerate with swiss/contract/export_scenarios.py): {stale}'
+    if len(present) < len(scn['manifest']['inputs']):
+        pytest.skip('input dataset not built locally (git-ignored; docs/reproduction.md, 4c): freshness checked for the inputs present only')
 
 
 def test_full_year_size_budget():

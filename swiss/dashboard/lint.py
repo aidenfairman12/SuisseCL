@@ -23,6 +23,7 @@ Run: PYTHONPATH=. cl/bin/python -I swiss/dashboard/lint.py [--check-fresh]
 import csv
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -127,15 +128,27 @@ def load():
     return prov, meta, ui
 
 
-def check_fresh(meta):
-    errs = []
+def check_fresh(meta, warns=None):
+    errs, skipped = [], []
     for f, h in meta['inputs'].items():
         p = os.path.join(ROOT, f)
         if not os.path.exists(p):
-            errs.append(f'fresh: input {f} no longer exists')
+            if _git_ignored(f):
+                skipped.append(f)  # generated locally (git-ignored): absent in a fresh clone, not a stale bundle
+            else:
+                errs.append(f'fresh: input {f} no longer exists')
         elif bb.sha256_file(p) != h:
             errs.append(f'fresh: input {f} changed since the bundle was built (rebuild with build_bundle.py)')
+    if skipped and warns is not None:
+        warns.append(f'fresh: {len(skipped)} git-ignored inputs not built in this checkout, not checked (e.g. {skipped[0]})')
     return errs
+
+
+def _git_ignored(rel):
+    try:
+        return subprocess.run(['git', 'check-ignore', '-q', rel], cwd=ROOT, capture_output=True).returncode == 0
+    except OSError:
+        return False
 
 
 def prose_digits(text, allowed):
@@ -310,7 +323,7 @@ def lint(check_fresh_flag=False):
         warns.append(f"bundle built from a dirty tree ({len(meta['git']['dirty_paths'])} paths)")
 
     if check_fresh_flag:
-        errs += check_fresh(meta)
+        errs += check_fresh(meta, warns)
     return errs, warns
 
 

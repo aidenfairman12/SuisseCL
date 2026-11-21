@@ -3,7 +3,7 @@
 A Swiss residential district energy simulation built on CityLearn 3.3.0, with a public dashboard. It asks what a heat-pump district needs from the grid today and in a warmer climate,
 and how much smart operation can save, and it documents where every number comes from.
 
-**Live:** https://suisse-cl.vercel.app/
+**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. All three phases (A: heating baseline, B: solar, battery and control, C: climate and cooling) were approved on 2026-11-20; the dashboard and data are frozen at that state plus the District-view scenarios added afterwards.
 
 ![The SuisseCL landing page](docs/img/landing.jpg)
 
@@ -23,20 +23,21 @@ pip install -r swiss/requirements-lock.txt      # CityLearn 3.3.0, torch 2.2.2, 
 cd web && npm ci && npm run dev                 # dashboard on http://localhost:3000
 ```
 Raw data are not in git; sources, licences and download steps are in `docs/reproduction.md` and `docs/data/data_source_registry.csv`.
+**Reproducibility (checked from a fresh clone on 2026-11-21):** without raw data the site builds and the test suite passes (tests that need raw data skip); with the raw data `swiss/run_pipeline.sh` rebuilds every committed derived file byte for byte. The learning runs need a cluster and are not re-run. Details: `docs/reproduction.md` section 7.
 
 ## Details
 **Scope.** The work ran in three phases, each closed with a completion report in `docs/phases/`. Phase A: hourly heating baseline for six representative buildings, stock controllers and validation. Phase B: assumed rooftop solar, battery and export price, a building thermal (RC) model, scenario tariffs including day-ahead prices, a 15-minute environment, EV and energy-community scenarios, exact cost optima, reinforcement learning and model predictive control. Phase C: CH2025 climate scenarios for Kloten with heat-wave weeks, cooling in two system archetypes at three adoption levels, and the controller study repeated across the climate matrix.
-Everything is documented for audit: sources and licences, transformations, assumptions, decisions, known limitations and validation reports (`docs/`).
+Built with Claude Code agents working under a documented decision log; every decision, assumption and issue is recorded in `docs/decisions/`. Everything is documented for audit: sources and licences, transformations, assumptions, decisions, known limitations and validation reports (`docs/`).
 The six buildings are a **constructed composite** of representative models from two datasets (three HEAPO houses, three ETH/EKZ apartment-building heat-pump
 meters); they are not neighbours. Thermal storage is synthetic and heat timing is unvalidated.
 
 ### Layout
 | Path | What |
 |---|---|
-| `swiss/` | Swiss simulation: `pipeline/` (raw data to canonical datasets), `models/` (heat pump), `citylearn_build/` (CityLearn dataset), `experiments/` (controllers, reward, results), `validation/`, `contract/` (data contract v1), `dashboard/` (audit-bundle builder), `tests/` |
+| `swiss/` | Swiss simulation: `pipeline/` (raw data to canonical datasets), `models/` (heat pump), `citylearn_build/` (CityLearn dataset), `experiments/` (controllers, reward, results), `validation/`, `contract/` (data contract 1.1.0), `dashboard/` (audit-bundle builder), `tests/` |
 | `data/` | `raw/` (gitignored, licensed), `interim/`, `canonical/` (hourly and 15-minute series, `MANIFEST.sha256`) |
 | `docs/` | Project plan, decision/assumption/issue registers, source/model/experiment registries, QC and validation reports, phase completion reports, data contract |
-| `web/` | Next.js dashboard (static export); reads `web/public/bundle/*.json` (audit bundle) and `web/public/bundle/sim/` (data contract v1) |
+| `web/` | Next.js dashboard (static export); reads `web/public/bundle/*.json` (audit bundle), `sim/` and `sim_full/` (data contract 1.1.0, Phase A) and `sim_scenarios/` (Phase B and C District-view scenarios) |
 | `my_data/` | Earlier US cooling-control experiments on CityLearn challenge datasets (legacy; see the end of this file) |
 | `CityLearn/`, `cl/` | Local CityLearn clone and virtualenv (both gitignored) |
 
@@ -49,7 +50,7 @@ Raw data are not in git; sources, licences and download steps are in `docs/repro
 
 ### Common commands (from the repository root)
 ```bash
-PYTHONPATH=. cl/bin/python -m pytest swiss/tests -q                      # full test suite (about 3 minutes, includes real rollouts)
+PYTHONPATH=. cl/bin/python -m pytest swiss/tests -q                      # full test suite (362 tests, about 20 minutes, includes real rollouts; tests needing raw data skip)
 PYTHONPATH=. cl/bin/python -I swiss/experiments/run_baselines.py        # baseline controllers, full year
 cl/bin/python -I swiss/contract/export_v1.py                            # data contract v1 sample for the dashboard (about 5 minutes)
 cl/bin/python -I swiss/contract/export_v1.py --full --out web/public/bundle/sim_full   # full-year contract bundle (about 57 MB, about 5 minutes)
@@ -71,7 +72,7 @@ cd web && npm ci && npm run dev                                         # dashbo
 ## Legacy: US cooling experiments (`my_data/`)
 Reinforcement-learning experiments for district cooling control on CityLearn challenge datasets; kept for reference. The Swiss work above does not depend on it.
 
-### Layout
+### Layout (legacy)
 - `my_data/run.py` – baseline controllers (do nothing, hour rule, RBCs) on full CityLearn datasets
 - `my_data/rl.py` – train SAC / MARLISA on the first part of a dataset, score on held-out later weeks
 - `my_data/rewards.py` – composite reward (comfort, cost, carbon, peak, ramping; normalised, weights swappable)
@@ -79,7 +80,7 @@ Reinforcement-learning experiments for district cooling control on CityLearn cha
 - `my_data/hpc/` – UBELIX (Slurm) setup and job script
 - `my_data/results/` – district KPI tables (CSV)
 
-## Setup
+### Setup (legacy)
 CityLearn is not vendored here. Clone it next to this repo at the tested commit (the datasets live in its `data/` folder; the pip package does not ship them):
 
 ```bash
@@ -91,7 +92,7 @@ pip install -r my_data/hpc/requirements.txt   # citylearn 3.3.0, torch 2.2.2, nu
 
 `numpy<2` and `pandas<3` are required: the 2023 datasets use a PyTorch LSTM thermal model that fails under NumPy 2 with torch 2.2.2.
 
-## Running
+### Running (legacy)
 ```bash
 python my_data/run.py [dataset ...]                    # baselines, default 2023 phase_3_1..3
 python my_data/rl.py baselines                         # baselines on the held-out window
@@ -102,11 +103,11 @@ CITYLEARN_DATA=/path/to/datasets python my_data/rl.py ...   # override dataset l
 ```
 On UBELIX: run `my_data/hpc/setup_env.sh` once, then `cd my_data && sbatch hpc/train.sbatch <agent> --reward composite --seed 0`.
 
-## Protocol
+### Protocol (legacy)
 Dataset `citylearn_challenge_2023_phase_3_1` (6 buildings). Train on steps 0-1535, evaluate on steps 1536-2207 (28 unseen days). All scores are CityLearn KPIs
 normalised to CityLearn's conventional counterfactual (same buildings without storage and partial-load control, PV kept; lower is better).
 
-## Outcome
+### Outcome (legacy)
 With equal weights the composite reward barely separated "cooling off" from "cooling to setpoint", so agents were paid for trading comfort away; a tuned rule
 searched on this reward converged to cooling essentially off. Central SAC (2 seeds, held-out 28 days) reached cost 0.545, daily peak 0.603 and discomfort 0.706
 (do-nothing: 0.350 / 0.565 / 0.977). The 2023 phase_3_1/3_2/3_3 datasets hold identical building, weather and price data, so they are one benchmark.
