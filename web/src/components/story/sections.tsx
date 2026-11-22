@@ -24,7 +24,7 @@ export function How() {
           </li>
         ))}
       </ol>
-      <p className="max-w-3xl text-sm text-muted-foreground">Built with Claude Code agents under a documented decision log, with assumption and issue registers, replay-exact validation, dashboard lint guards and owner-approved phase gates and commits. More on <Link href="/methods/" className="text-blue-700 hover:underline">Data &amp; methods</Link>.</p>
+      <p className="max-w-3xl text-sm text-muted-foreground">Built mainly with Claude Code agents, with ChatGPT working in parallel on the dashboard visualization, under a documented decision log, with assumption and issue registers, replay-exact validation, dashboard lint guards and owner-approved phase gates and commits. More on <Link href="/methods/" className="text-blue-700 hover:underline">Data &amp; methods</Link>.</p>
     </section>
   );
 }

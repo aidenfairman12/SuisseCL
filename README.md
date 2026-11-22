@@ -27,7 +27,7 @@ Raw data are not in git; sources, licences and download steps are in `docs/repro
 
 ## Details
 **Scope.** The work ran in three phases, each closed with a completion report in `docs/phases/`. Phase A: hourly heating baseline for six representative buildings, stock controllers and validation. Phase B: assumed rooftop solar, battery and export price, a building thermal (RC) model, scenario tariffs including day-ahead prices, a 15-minute environment, EV and energy-community scenarios, exact cost optima, reinforcement learning and model predictive control. Phase C: CH2025 climate scenarios for Kloten with heat-wave weeks, cooling in two system archetypes at three adoption levels, and the controller study repeated across the climate matrix.
-Built with Claude Code agents working under a documented decision log; every decision, assumption and issue is recorded in `docs/decisions/`. Everything is documented for audit: sources and licences, transformations, assumptions, decisions, known limitations and validation reports (`docs/`).
+Built mainly with Claude Code agents, with ChatGPT working in parallel on the dashboard visualization, under a documented decision log; every decision, assumption and issue is recorded in `docs/decisions/`. Everything is documented for audit: sources and licences, transformations, assumptions, decisions, known limitations and validation reports (`docs/`).
 The six buildings are a **constructed composite** of representative models from two datasets (three HEAPO houses, three ETH/EKZ apartment-building heat-pump
 meters); they are not neighbours. Thermal storage is synthetic and heat timing is unvalidated.
 

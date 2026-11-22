@@ -57,7 +57,7 @@ export function MethodsPage() {
       <section className="max-w-3xl space-y-2">
         <h2 className="text-xl font-semibold tracking-tight">Built with AI agents, under a decision log</h2>
         <p className="leading-relaxed">
-          The project was built with Claude Code agents. Every choice went into a decision log, with separate registers for assumptions and open issues; simulations are replayed to check that results reproduce exactly;
+          The project was built mainly with Claude Code agents, with ChatGPT working in parallel on the dashboard visualization; Claude Code reviewed that work against the data contract and the dashboard lint before it was merged. Every choice went into a decision log, with separate registers for assumptions and open issues; simulations are replayed to check that results reproduce exactly;
           a lint guards the dashboard against numbers that do not trace back to a generated file; work moved through phase gates that the owner approved; and the owner approved every commit.
         </p>
       </section>
