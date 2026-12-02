@@ -42,7 +42,7 @@ def screen_one(hid):
     if os.path.exists(p):
         d = pd.read_csv(p, sep=';', usecols=['Timestamp', 'kWh_returned_Total'])
         d['Timestamp'] = pd.to_datetime(d['Timestamp'], utc=True)
-        d = d[(d.Timestamp >= START) & (d.Timestamp < END + pd.Timedelta(days=1))]
+        d = d[(d.Timestamp >= START) & (d.Timestamp < END)]
         e = d.kWh_returned_Total.dropna()
         r['n_daily_export_days'] = int(len(e))
         r['n_daily_export_pos_days'] = int((e > 0).sum())

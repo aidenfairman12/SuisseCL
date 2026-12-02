@@ -306,7 +306,7 @@ Household_ID,Weather_ID,Group,Installation_HasPVSystem,role
 108011,Hg,control,True,excluded
 108100,8jB,control,,buyer
 108210,ceOxS,control,,buyer
-108707,8jB,control,True,pv
+108707,8jB,control,True,excluded
 108757,HbsbG,control,,buyer
 108758,Hg,control,True,excluded
 108787,8jB,control,True,excluded
