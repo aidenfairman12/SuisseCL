@@ -7,6 +7,7 @@ export const DEEP_DIVE: { group: string; items: NavItem[] }[] = [
     { href: "/houses/", label: "Houses", hint: "what cooling adds per building and what reaches the grid" },
     { href: "/climate/", label: "Climate", hint: "warmer weather and a heat-wave week" },
     { href: "/cooling/", label: "Cooling", hint: "warming and cooling levels across the district" },
+    { href: "/community/", label: "Community", hint: "what a local energy community is worth to real homes with solar" },
     { href: "/overview/", label: "Overview", hint: "system scope and energy flows" },
   ] },
   { group: "Methods", items: [

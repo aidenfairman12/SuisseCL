@@ -78,3 +78,11 @@ M-007,Two-zone room-unit model,cooling_capacity_factor,= cooled fraction (device
 M-007,Two-zone room-unit model,zone_heat_split,in proportion to zone area,dimensionless,A-059,assumption
 M-007,Two-zone room-unit model,cooled_zone_discomfort_penalty_mpc,2.0,CHF per K h,A-061,assumption
 M-007,Two-zone room-unit model,uncooled_zone_hot_penalty_mpc,0.05,CHF per K h,A-061,assumption
+M-008,15-minute export reconstruction,zero_import_threshold,0.001,kWh per 15 min,A-066,assumption
+M-008,15-minute export reconstruction,pv_shape_irradiance_station,Kloten (project weather file) for all homes,n/a,A-066,assumption
+M-008,15-minute export reconstruction,pv_plane,south 30 degrees (M-003 parameters),n/a,A-066,assumption
+M-011,LEG exchange and bill accounting,grid_use_discount,0.4 (0.2 and 0 in sensitivity),share of grid-use tariff,A-062,assumption
+M-011,LEG exchange and bill accounting,discount_scope,1.0 (0.5 in sensitivity),share of grid-use tariff,A-068,assumption
+M-011,LEG exchange and bill accounting,internal_price,0.09 (0.06 and 0.12 in sensitivity),CHF per kWh,A-068,assumption
+M-011,LEG exchange and bill accounting,export_price,0.08,CHF per kWh,A-015,assumption
+M-011,LEG exchange and bill accounting,min_generation_share_of_connection_capacity,0.05 (not checked per community),share,A-062,assumption
