@@ -9,11 +9,11 @@ df = pd.read_csv(os.path.join(ROOT, 'swiss', 'experiments', 'leg_results', 'leg_
 P_EXP = 0.08
 
 
-def gain(d, disc=0.4, scope=1.0, p_int=0.09):
-    """Community, PV-group and buyer-group CHF gain and the PV home count."""
+def gain(d, disc=0.4, scope=1.0, p_int=0.09, p_exp=P_EXP):
+    """Community, PV-group and buyer-group CHF gain. P_EXP is the export price the base bills were built with."""
     buy_b = d.buyer_ce + disc * scope * d.buyer_cn - p_int * d.buyer_cons_kwh
     buy_p = d.pv_ce + disc * scope * d.pv_cn - p_int * d.pv_cons_kwh
-    sell = d.pv_sold_kwh * (p_int - P_EXP)
+    sell = d.pv_sold_kwh * (p_int - p_exp)
     return buy_b + buy_p + sell, buy_p + sell, buy_b
 
 
@@ -82,5 +82,32 @@ for lab, kw in (('discount 40 %', {}), ('discount 20 %', dict(disc=0.2)), ('disc
     t, p, b = gain(d, **kw)
     rows.append((lab, q(100 * d.x15 / d.imports_kwh), q(100 * t / d.baseline_import_cost), q(p / d.pv_homes), q(b / d.buyer_homes)))
 out.append(md(pd.DataFrame(rows, columns=['case', 'exchange, % of imports', 'community saving, % of gross import cost', 'PV home CHF', 'buyer CHF']).set_index('case')))
+
+
+def export_price_grid(d):
+    """Export price x discount on a set of communities (A-073). All bills are linear in the export price, so the base bills built at
+    P_EXP are shifted: net bill = import cost - p_exp * exports; PV group bill shifts the same way. Internal price = midpoint of the
+    export price and 10 Rp/kWh (gives 9 Rp at the reference 8 Rp), so it stays between the export price and the energy price."""
+    rows = []
+    for pe in (0.04, 0.06, 0.08, 0.10):
+        pint = (pe + 0.10) / 2
+        bill = d.baseline_import_cost - pe * d.exports_kwh
+        pvbill = d.pv_base_bill + (P_EXP - pe) * d.exports_kwh
+        for disc in (0.4, 0.2, 0.0):
+            t, p, b = gain(d, disc=disc, p_int=pint, p_exp=pe)
+            t0 = gain(d, disc=0.0, p_int=pint, p_exp=pe)[0]
+            rows.append({'export price, Rp/kWh': round(pe * 100), 'discount, %': round(disc * 100), 'internal price, Rp/kWh': round(pint * 100, 1),
+                         'saving, % of net bill': q(100 * t / bill), 'share from price spread, %': q(100 * t0 / t) if disc > 0 else '100',
+                         'PV home, CHF/yr': q(p / d.pv_homes), 'PV home, % of own net bill': q(100 * p / pvbill),
+                         'buyer, CHF/yr': q(b / d.buyer_homes), 'buyer, % of own bill': q(100 * b / d.buyer_base_bill)})
+    return pd.DataFrame(rows)
+
+
+refn = ref[ref.method == 'net']
+out.append('\n## Export-price sensitivity (communities of 30 homes, 50 % PV, both stations pooled; A-073)\n')
+out.append('Net bill = import cost minus export price times exports, so the denominator falls as the export price rises. Internal price = midpoint of the export '
+           'price and 10 Rp/kWh. The community total does not depend on the internal price; only the PV/buyer split does. Exports MODELED, prices ASSUMED. '
+           'No registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073).\n')
+out.append(md(export_price_grid(refn).set_index(['export price, Rp/kWh', 'discount, %'])))
 open(os.path.join(ROOT, 'docs', 'experiments', 'results', 'leg_value.md'), 'w').write('\n'.join(out) + '\n')
 print('\n'.join(out))

@@ -72,10 +72,11 @@ export function CommunityPage() {
       <Note tone="warn">{d.headline.text} Communities are constructed: {d.setting.label}. This page shows a zero-action result; no controller is involved.</Note>
 
       <Section title={`A community of ${d.setting.homes} homes, half with solar`} classes={["measured", "modeled", "assumption"]}>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Tile title="Electricity exchanged inside the community" n={h.exchange_pct_of_imports} />
           <Tile title="Saving on the community's net bill" n={h.saving_pct_of_net_bill} />
-          <Tile title="Of that saving, from the price gap" n={h.share_from_price_spread} digits={0} />
+          <Tile title="Of that, from the grid-fee discount alone" n={h.saving_pct_of_net_bill_discount_only} />
+          <Tile title="Of the saving, from the price gap" n={h.share_from_price_spread} digits={0} />
         </div>
         <Note>With the other export reconstruction the exchange is {fmt(h.reconstruction_range_pct_of_imports[1], 1)} % instead of {fmt(h.reconstruction_range_pct_of_imports[0], 1)} %.</Note>
       </Section>
@@ -94,12 +95,20 @@ export function CommunityPage() {
           ["Exchange, % of imports", `${pb.exchange_pct_of_imports[0]} to ${pb.exchange_pct_of_imports[1]}`, fmt(h.exchange_pct_of_imports.value, 1), fmt(h.exchange_pct_of_imports_all_pv.value, 1)],
           ["Saving, % of net bill", `${pb.saving_pct_of_net_bill[0]} to ${pb.saving_pct_of_net_bill[1]}`, fmt(h.saving_pct_of_net_bill.value, 1), fmt(h.saving_pct_of_net_bill_all_pv.value, 1)],
         ]} />
-        <Note>The real-home result is larger. Why is not separated by a run: Phase B had solar on every building at once, a smoother synthetic load, and no buyers.</Note>
+        <Note>The real-home numbers are larger, but the reason is not established: Phase B had solar on every building at once, a smoother synthetic load and no buyers, and no run separated these. The headline therefore does not rest on this comparison (ISS-058).</Note>
       </Section>
 
       <Section title="Sensitivity to the grid-fee discount" classes={["assumption"]}>
         <Table minWidth={420} head={["Discount on the grid-use tariff", "Saving, % of gross import cost (5th, 50th, 95th percentile)"]}
           rows={Object.entries(d.sensitivity_saving_pct_gross_import_cost).map(([k, v]) => [k, v.map((x) => fmt(x, 1)).join(" / ")])} />
+      </Section>
+
+      <Section title="Sensitivity to the export price" classes={["assumption", "modeled"]}>
+        <Lead>Saving as a share of the community net bill (median, 5th to 95th percentile), by export price and discount. The internal price sits halfway between the export price and 10 Rp/kWh.</Lead>
+        <Table minWidth={640} head={["Export price, Rp/kWh", "Discount, %", "Saving, % of net bill", "From the price gap, %", "PV home, CHF/yr", "Buyer, CHF/yr"]}
+          rows={d.sensitivity_export_price.rows.map((r) => [String(r.export_rp_kwh), String(r.discount_pct), `${fmt(r.saving_pct_of_net_bill[1], 1)} (${fmt(r.saving_pct_of_net_bill[0], 1)} to ${fmt(r.saving_pct_of_net_bill[2], 1)})`,
+            fmt(r.share_from_price_spread_pct[1], 0), fmt(r.pv_home_chf_per_year[1], 0), fmt(r.buyer_chf_per_year[1], 0)])} />
+        <Note>{d.sensitivity_export_price.note}.</Note>
       </Section>
 
       <Note>{Object.entries(d.labels).map(([k, v]) => `${k}: ${v}`).join(" · ")}.</Note>

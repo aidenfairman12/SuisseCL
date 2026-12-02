@@ -303,11 +303,13 @@ export type LegData = {
   setting: { homes: number; pv_share: number; draws_per_station: number; stations: string[]; label: string };
   headline: {
     text: string; verdict_vs_phase_b: string; exchange_pct_of_imports: LegNumber; exchange_pct_of_imports_all_pv: LegNumber; saving_pct_of_net_bill: LegNumber;
-    saving_pct_of_net_bill_all_pv: LegNumber; share_from_price_spread: LegNumber; reconstruction_range_pct_of_imports: number[];
+    saving_pct_of_net_bill_all_pv: LegNumber; saving_pct_of_net_bill_discount_only: LegNumber; saving_pct_of_net_bill_price_gap_only: LegNumber; share_from_price_spread: LegNumber; reconstruction_range_pct_of_imports: number[];
+    control_assumed_pv: { label: string; added_by_community_term_pct_points: number; source: string };
   };
   chart_day_profile: { title: string; unit: string; step_minutes: number; n_draws: number; series_labels: Record<string, [string, string]>; seasons: Record<string, LegProfile>; time_axis: string };
   chart_mismatch: { title: string; unit: string; label: string; bars: { name: string; median: number; p5: number; p95: number }[] };
   sensitivity_saving_pct_gross_import_cost: Record<string, number[]>;
-  phase_b_comparison: { exchange_pct_of_imports: number[]; saving_pct_of_net_bill: number[]; label: string };
+  sensitivity_export_price: { label: string; note: string; rows: { export_rp_kwh: number; discount_pct: number; internal_rp_kwh: number; saving_pct_of_net_bill: number[]; share_from_price_spread_pct: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[] };
+  phase_b_comparison: { exchange_pct_of_imports: number[]; saving_pct_of_net_bill: number[]; label: string; note?: string };
   labels: Record<string, string>;
 };

@@ -22,6 +22,46 @@ N_PROFILE = 60            # draws averaged in the day-profile chart
 SEASONS = {'summer': [6, 7, 8], 'winter': [12, 1, 2]}
 
 
+# D5 (docs/experiments/results/leg_control.md, naive forecast, all eight weeks, median of 6 PV assignments). PV is ASSUMED on 12 of 24 metered homes.
+CONTROL = {'label': 'assumed (PV assigned to 12 of 24 metered heat-pump homes; heat-pump electricity modeled)',
+           'saving_pct_of_bill_own_bill_planner': 7.1, 'saving_pct_of_bill_community_planner': 7.5, 'added_by_community_term_pct_points': 0.4,
+           'highest_15min_import_change_pct': {'planners_without_peak_term': 34, 'with_peak_term': 11},
+           'source': 'docs/experiments/results/leg_control.md'}
+
+
+def export_price_block(d):
+    """Export price x discount, reference community (A-073). Bills are linear in the export price; internal price = midpoint of export price and 10 Rp."""
+    rows = []
+    for pe in (0.04, 0.06, 0.08, 0.10):
+        pint = (pe + 0.10) / 2
+        bill = d.baseline_import_cost - pe * d.exports_kwh
+        pvbill = d.pv_base_bill + (P_EXP - pe) * d.exports_kwh
+        for disc in (0.4, 0.2, 0.0):
+            def gn(dc):
+                pv = d.pv_ce + dc * d.pv_cn - pint * d.pv_cons_kwh + d.pv_sold_kwh * (pint - pe)
+                by = d.buyer_ce + dc * d.buyer_cn - pint * d.buyer_cons_kwh
+                return pv + by, pv, by
+            t, pv, by = gn(disc)
+            t0 = gn(0.0)[0]
+            qq = lambda v: [round(float(np.quantile(v, p)), 2) for p in (0.05, 0.5, 0.95)]
+            rows.append({'export_rp_kwh': round(pe * 100), 'discount_pct': round(disc * 100), 'internal_rp_kwh': round(pint * 100, 1),
+                         'saving_pct_of_net_bill': qq(100 * t / bill), 'share_from_price_spread_pct': qq(100 * t0 / t) if disc > 0 else [100.0, 100.0, 100.0],
+                         'pv_home_chf_per_year': qq(pv / d.pv_homes), 'pv_home_pct_of_own_net_bill': qq(100 * pv / pvbill),
+                         'buyer_chf_per_year': qq(by / d.buyer_homes), 'buyer_pct_of_own_bill': qq(100 * by / d.buyer_base_bill)})
+    return {'label': 'assumed (prices); exports modeled', 'percentiles': '5th, 50th, 95th', 'rows': rows,
+            'note': 'reference case is export 8 Rp/kWh, discount 40 %; no registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073)'}
+
+
+def headline_text(sav, sav_q, disc_only, gap_only, ex, n, blk):
+    r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
+    return (f'A community of 30 heat-pump homes, half of them with solar, saves about {sav:.1f} % of its net electricity bill by sharing the solar '
+            f'(range {sav_q[0]:.1f} to {sav_q[2]:.1f} % across {n} constructed communities; ASSUMED prices, MODELED exports). '
+            f'The new 40 % grid-fee discount alone accounts for {disc_only:.1f} % of the bill (assumed); the other {gap_only:.1f} % comes from the assumed gap between the retail '
+            f'and the 8 Rp/kWh export price, not from the discount; at an export price of 4 Rp the saving is {r40[4]:.1f} % and at 10 Rp {r40[10]:.1f} % (assumed). {ex:.1f} % of the community\'s grid imports are covered by neighbours\' solar (modeled). '
+            f'With ASSUMED solar on 12 of 24 metered homes, steering heat pumps to the community adds only {CONTROL["added_by_community_term_pct_points"]} percentage points of the bill beyond tariff-only steering '
+            f'and raises the community\'s highest 15-minute import by {CONTROL["highest_15min_import_change_pct"]["planners_without_peak_term"]} %, or {CONTROL["highest_15min_import_change_pct"]["with_peak_term"]} % with a peak term.')
+
+
 def num(v, label, unit, note=''):
     return {'value': round(float(v), 3), 'label': label, 'unit': unit, 'note': note}
 
@@ -77,14 +117,18 @@ def main():
         'setting': {'homes': SETTING[0], 'pv_share': SETTING[1], 'draws_per_station': 200, 'stations': ['8jB', 'Hg'],
                     'label': 'constructed: homes drawn from one weather station, not one street'},
         'headline': {
-            'text': 'On real homes the community is worth several times more than the six-building composite suggested, but about half of that comes from the assumed gap between retail and feed-in price, not from the grid-fee discount.',
-            'verdict_vs_phase_b': 'larger',
+            'text': headline_text(np.median(sav_bill), q(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), np.median(100 * g0 / d.baseline_bill),
+                                  np.median(ex), len(d), export_price_block(d)),
+            'verdict_vs_phase_b': 'not compared: the difference to the Phase B composite is unexplained (ISS-058); absolute numbers only',
             'exchange_pct_of_imports': num(np.median(ex), 'modeled', '% of community imports', 'exports reconstructed from daily totals (M-008); 5th, 50th and 95th percentile ' + str(q(ex))),
-            'exchange_pct_of_imports_all_pv': num(100 * (allpv.x15 / allpv.imports_kwh).median(), 'modeled', '% of community imports', 'every home has PV; Phase B composite: 3 to 4'),
+            'exchange_pct_of_imports_all_pv': num(100 * (allpv.x15 / allpv.imports_kwh).median(), 'modeled', '% of community imports', 'every home has PV'),
             'saving_pct_of_net_bill': num(np.median(sav_bill), 'assumed', '% of the community net bill', 'tariff, 9 Rp internal price, 8 Rp export price and 40 % discount are assumptions; 5th, 50th and 95th percentile ' + str(q(sav_bill))),
-            'saving_pct_of_net_bill_all_pv': num(100 * (ga / allpv.baseline_bill).median(), 'assumed', '% of the community net bill', 'Phase B composite: 0.7 to 1.4'),
+            'saving_pct_of_net_bill_discount_only': num(np.median(100 * (g - g0) / d.baseline_bill), 'assumed', '% of the community net bill', 'the part of the saving that exists only because of the 40 % grid-fee discount (total minus the saving at a 0 % discount); 5th, 50th and 95th percentile ' + str(q(100 * (g - g0) / d.baseline_bill))),
+            'saving_pct_of_net_bill_price_gap_only': num(np.median(100 * g0 / d.baseline_bill), 'assumed', '% of the community net bill', 'the saving at a 0 % discount: it comes from the assumed gap between the retail energy price and the 8 Rp export price'),
+            'saving_pct_of_net_bill_all_pv': num(100 * (ga / allpv.baseline_bill).median(), 'assumed', '% of the community net bill', 'every home has PV'),
             'share_from_price_spread': num(np.median(spread), 'assumed', '% of the saving', 'saving that remains with a 0 % grid-fee discount'),
             'reconstruction_range_pct_of_imports': [round(float(np.median(ex)), 2), round(float(np.median(ex_s)), 2)],
+            'control_assumed_pv': CONTROL,
         },
         'chart_day_profile': {
             'title': 'A typical day in a community of 30 homes, half with solar',
@@ -97,7 +141,9 @@ def main():
             'bars': [{'name': k, 'median': round(float(v.median()), 1), 'p5': round(float(v.quantile(.05)), 1), 'p95': round(float(v.quantile(.95)), 1)} for k, v in mm.items()],
         },
         'sensitivity_saving_pct_gross_import_cost': {f'discount {int(dc * 100)} %': q(100 * gain(d, dc) / d.baseline_import_cost) for dc in (0.4, 0.2, 0.0)},
-        'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)'},
+        'sensitivity_export_price': export_price_block(d),
+        'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)',
+                               'note': 'kept for the record; the gap to the real-home result is not explained (ISS-058), so it is not used in the headline'},
         'labels': {'measured': 'real household meter readings', 'modeled': 'built by the reconstruction from measured readings and a PV model',
                    'assumed': 'depends on a stated assumption (A-062, A-067, A-068)'},
     }
