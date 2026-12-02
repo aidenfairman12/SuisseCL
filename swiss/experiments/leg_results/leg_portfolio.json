@@ -71,6 +71,30 @@
    "source": "docs/experiments/results/leg_control.md"
   }
  },
+ "stop": {
+  "question": "What is sharing solar in a local electricity community worth to heat-pump homes?",
+  "answer": "Sharing solar with neighbours saves a heat-pump street about 5 % of its bill. The new grid-fee discount is a bit under half of that; the feed-in price matters more: 3.5 to 7.6 % across 10 to 4 Rp/kWh.",
+  "numbers": [
+   {
+    "value": 4.986,
+    "label": "assumed",
+    "unit": "% of the community net bill",
+    "note": "community of 30 homes, half with solar; modeled exports, assumed prices (8 Rp/kWh export, 9 Rp internal, 40 % discount)"
+   },
+   {
+    "value": 2.31,
+    "label": "assumed",
+    "unit": "% of the community net bill",
+    "note": "the part from the 40 % grid-fee discount alone"
+   },
+   {
+    "value": 4.13,
+    "label": "assumed",
+    "unit": "percentage points of the net bill",
+    "note": "swing of the saving between a 10 and a 4 Rp/kWh export price (3.5 and 7.6 %)"
+   }
+  ]
+ },
  "chart_day_profile": {
   "title": "A typical day in a community of 30 homes, half with solar",
   "unit": "kW, community total",
@@ -746,6 +770,7 @@
   "rows": [
    {
     "export_rp_kwh": 4,
+    "case": "",
     "discount_pct": 40,
     "internal_rp_kwh": 7.0,
     "saving_pct_of_net_bill": [
@@ -781,6 +806,7 @@
    },
    {
     "export_rp_kwh": 4,
+    "case": "",
     "discount_pct": 20,
     "internal_rp_kwh": 7.0,
     "saving_pct_of_net_bill": [
@@ -816,6 +842,7 @@
    },
    {
     "export_rp_kwh": 4,
+    "case": "",
     "discount_pct": 0,
     "internal_rp_kwh": 7.0,
     "saving_pct_of_net_bill": [
@@ -851,6 +878,7 @@
    },
    {
     "export_rp_kwh": 6,
+    "case": "EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018)",
     "discount_pct": 40,
     "internal_rp_kwh": 8.0,
     "saving_pct_of_net_bill": [
@@ -886,6 +914,7 @@
    },
    {
     "export_rp_kwh": 6,
+    "case": "EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018)",
     "discount_pct": 20,
     "internal_rp_kwh": 8.0,
     "saving_pct_of_net_bill": [
@@ -921,6 +950,7 @@
    },
    {
     "export_rp_kwh": 6,
+    "case": "EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018)",
     "discount_pct": 0,
     "internal_rp_kwh": 8.0,
     "saving_pct_of_net_bill": [
@@ -956,6 +986,7 @@
    },
    {
     "export_rp_kwh": 8,
+    "case": "reference (A-015)",
     "discount_pct": 40,
     "internal_rp_kwh": 9.0,
     "saving_pct_of_net_bill": [
@@ -991,6 +1022,7 @@
    },
    {
     "export_rp_kwh": 8,
+    "case": "reference (A-015)",
     "discount_pct": 20,
     "internal_rp_kwh": 9.0,
     "saving_pct_of_net_bill": [
@@ -1026,6 +1058,7 @@
    },
    {
     "export_rp_kwh": 8,
+    "case": "reference (A-015)",
     "discount_pct": 0,
     "internal_rp_kwh": 9.0,
     "saving_pct_of_net_bill": [
@@ -1060,7 +1093,116 @@
     ]
    },
    {
+    "export_rp_kwh": 9,
+    "case": "EKZ 2026 minimum plus maximum HKN payment, only if guarantees of origin are sold to EKZ (SRC-018)",
+    "discount_pct": 40,
+    "internal_rp_kwh": 9.5,
+    "saving_pct_of_net_bill": [
+     3.4,
+     4.26,
+     5.39
+    ],
+    "share_from_price_spread_pct": [
+     44.01,
+     44.05,
+     44.08
+    ],
+    "pv_home_chf_per_year": [
+     19.22,
+     23.92,
+     31.15
+    ],
+    "pv_home_pct_of_own_net_bill": [
+     2.79,
+     4.39,
+     10.16
+    ],
+    "buyer_chf_per_year": [
+     56.45,
+     72.14,
+     94.35
+    ],
+    "buyer_pct_of_own_bill": [
+     3.65,
+     4.27,
+     4.94
+    ]
+   },
+   {
+    "export_rp_kwh": 9,
+    "case": "EKZ 2026 minimum plus maximum HKN payment, only if guarantees of origin are sold to EKZ (SRC-018)",
+    "discount_pct": 20,
+    "internal_rp_kwh": 9.5,
+    "saving_pct_of_net_bill": [
+     2.45,
+     3.07,
+     3.88
+    ],
+    "share_from_price_spread_pct": [
+     61.12,
+     61.16,
+     61.19
+    ],
+    "pv_home_chf_per_year": [
+     16.07,
+     19.86,
+     25.04
+    ],
+    "pv_home_pct_of_own_net_bill": [
+     2.22,
+     3.6,
+     8.57
+    ],
+    "buyer_chf_per_year": [
+     38.8,
+     49.63,
+     64.9
+    ],
+    "buyer_pct_of_own_bill": [
+     2.51,
+     2.94,
+     3.4
+    ]
+   },
+   {
+    "export_rp_kwh": 9,
+    "case": "EKZ 2026 minimum plus maximum HKN payment, only if guarantees of origin are sold to EKZ (SRC-018)",
+    "discount_pct": 0,
+    "internal_rp_kwh": 9.5,
+    "saving_pct_of_net_bill": [
+     1.5,
+     1.88,
+     2.38
+    ],
+    "share_from_price_spread_pct": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "pv_home_chf_per_year": [
+     12.83,
+     15.43,
+     18.53
+    ],
+    "pv_home_pct_of_own_net_bill": [
+     1.69,
+     2.8,
+     6.82
+    ],
+    "buyer_chf_per_year": [
+     21.16,
+     27.12,
+     35.46
+    ],
+    "buyer_pct_of_own_bill": [
+     1.37,
+     1.6,
+     1.86
+    ]
+   },
+   {
     "export_rp_kwh": 10,
+    "case": "",
     "discount_pct": 40,
     "internal_rp_kwh": 10.0,
     "saving_pct_of_net_bill": [
@@ -1096,6 +1238,7 @@
    },
    {
     "export_rp_kwh": 10,
+    "case": "",
     "discount_pct": 20,
     "internal_rp_kwh": 10.0,
     "saving_pct_of_net_bill": [
@@ -1131,6 +1274,7 @@
    },
    {
     "export_rp_kwh": 10,
+    "case": "",
     "discount_pct": 0,
     "internal_rp_kwh": 10.0,
     "saving_pct_of_net_bill": [
@@ -1165,7 +1309,7 @@
     ]
    }
   ],
-  "note": "reference case is export 8 Rp/kWh, discount 40 %; no registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073)"
+  "note": "reference case is export 8 Rp/kWh, discount 40 %; EKZ 2026 sheet (SRC-018): minimum 6.00 Rp/kWh for PV under 30 kW (the 6 Rp row), plus up to 3.00 Rp for guarantees of origin (the 9 Rp row); the actual base payment is the BFE quarterly reference market price, not stated in the sheet (A-073)"
  },
  "phase_b_comparison": {
   "exchange_pct_of_imports": [

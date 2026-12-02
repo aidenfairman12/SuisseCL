@@ -105,8 +105,8 @@ export function CommunityPage() {
 
       <Section title="Sensitivity to the export price" classes={["assumption", "modeled"]}>
         <Lead>Saving as a share of the community net bill (median, 5th to 95th percentile), by export price and discount. The internal price sits halfway between the export price and 10 Rp/kWh.</Lead>
-        <Table minWidth={640} head={["Export price, Rp/kWh", "Discount, %", "Saving, % of net bill", "From the price gap, %", "PV home, CHF/yr", "Buyer, CHF/yr"]}
-          rows={d.sensitivity_export_price.rows.map((r) => [String(r.export_rp_kwh), String(r.discount_pct), `${fmt(r.saving_pct_of_net_bill[1], 1)} (${fmt(r.saving_pct_of_net_bill[0], 1)} to ${fmt(r.saving_pct_of_net_bill[2], 1)})`,
+        <Table minWidth={760} head={["Export price, Rp/kWh", "Case", "Discount, %", "Saving, % of net bill", "From the price gap, %", "PV home, CHF/yr", "Buyer, CHF/yr"]}
+          rows={d.sensitivity_export_price.rows.map((r) => [String(r.export_rp_kwh), r.case, String(r.discount_pct), `${fmt(r.saving_pct_of_net_bill[1], 1)} (${fmt(r.saving_pct_of_net_bill[0], 1)} to ${fmt(r.saving_pct_of_net_bill[2], 1)})`,
             fmt(r.share_from_price_spread_pct[1], 0), fmt(r.pv_home_chf_per_year[1], 0), fmt(r.buyer_chf_per_year[1], 0)])} />
         <Note>{d.sensitivity_export_price.note}.</Note>
       </Section>

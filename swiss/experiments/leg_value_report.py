@@ -84,19 +84,25 @@ for lab, kw in (('discount 40 %', {}), ('discount 20 %', dict(disc=0.2)), ('disc
 out.append(md(pd.DataFrame(rows, columns=['case', 'exchange, % of imports', 'community saving, % of gross import cost', 'PV home CHF', 'buyer CHF']).set_index('case')))
 
 
+EXPORT_PRICES = (0.04, 0.06, 0.08, 0.09, 0.10)
+# Labelled cases from SRC-018 (EKZ Rückliefertarife 2026, valid 2026-01-01 to 2026-12-31, excl. VAT)
+CASE = {0.06: 'EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018)', 0.08: 'reference (A-015)',
+        0.09: 'EKZ 2026 minimum plus the maximum HKN payment of 3.00 Rp, only if guarantees of origin are sold to EKZ (SRC-018)'}
+
+
 def export_price_grid(d):
     """Export price x discount on a set of communities (A-073). All bills are linear in the export price, so the base bills built at
     P_EXP are shifted: net bill = import cost - p_exp * exports; PV group bill shifts the same way. Internal price = midpoint of the
     export price and 10 Rp/kWh (gives 9 Rp at the reference 8 Rp), so it stays between the export price and the energy price."""
     rows = []
-    for pe in (0.04, 0.06, 0.08, 0.10):
+    for pe in EXPORT_PRICES:
         pint = (pe + 0.10) / 2
         bill = d.baseline_import_cost - pe * d.exports_kwh
         pvbill = d.pv_base_bill + (P_EXP - pe) * d.exports_kwh
         for disc in (0.4, 0.2, 0.0):
             t, p, b = gain(d, disc=disc, p_int=pint, p_exp=pe)
             t0 = gain(d, disc=0.0, p_int=pint, p_exp=pe)[0]
-            rows.append({'export price, Rp/kWh': round(pe * 100), 'discount, %': round(disc * 100), 'internal price, Rp/kWh': round(pint * 100, 1),
+            rows.append({'export price, Rp/kWh': round(pe * 100), 'case': CASE.get(round(pe, 2), ''), 'discount, %': round(disc * 100), 'internal price, Rp/kWh': round(pint * 100, 1),
                          'saving, % of net bill': q(100 * t / bill), 'share from price spread, %': q(100 * t0 / t) if disc > 0 else '100',
                          'PV home, CHF/yr': q(p / d.pv_homes), 'PV home, % of own net bill': q(100 * p / pvbill),
                          'buyer, CHF/yr': q(b / d.buyer_homes), 'buyer, % of own bill': q(100 * b / d.buyer_base_bill)})
@@ -109,5 +115,16 @@ out.append('Net bill = import cost minus export price times exports, so the deno
            'price and 10 Rp/kWh. The community total does not depend on the internal price; only the PV/buyer split does. Exports MODELED, prices ASSUMED. '
            'No registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073).\n')
 out.append(md(export_price_grid(refn).set_index(['export price, Rp/kWh', 'discount, %'])))
+eg = export_price_grid(refn).set_index(['export price, Rp/kWh', 'discount, %'])
+out.append('\n### Where the EKZ 2026 feed-in rate falls (SRC-018)\n')
+out.append('EKZ publishes for 2026 (tariff sheet valid 1 January to 31 December 2026, excl. VAT) a base payment equal to the quarterly BFE reference market price, with a minimum of '
+           '**6.00 Rp/kWh for PV plants under 30 kW** (the case of a small residential plant), plus up to 3.00 Rp/kWh for guarantees of origin (HKN) if they are sold to EKZ; '
+           'base plus HKN is capped at 10.96 Rp/kWh for plants under 100 kW with self-consumption, and plants under 2 kVA get no HKN payment. The sheet does not state the 2026 '
+           'reference market price, so the 6.00 Rp is the only fixed published figure: the base payment can only be at or above it. The 8 Rp reference is kept (A-015).\n')
+a, b, c = eg.loc[(6, 40)], eg.loc[(9, 40)], eg.loc[(8, 40)]
+out.append(f"- At **6 Rp/kWh** (minimum, no HKN): saving {a['saving, % of net bill']} % of the net bill at a 40 % discount, of which {a['share from price spread, %']} % comes from the price spread (so the discount's share is the remainder, about {100 - float(a['share from price spread, %'].split()[0]):.0f} %); "
+           f"at 20 % discount {eg.loc[(6, 20)]['saving, % of net bill']} %, at 0 % {eg.loc[(6, 0)]['saving, % of net bill']} %. Buyer {a['buyer, CHF/yr']} CHF, PV home {a['PV home, CHF/yr']} CHF a year. This is 1.4 points of the bill above the 8 Rp reference ({c['saving, % of net bill']} %).")
+out.append(f"- At **9 Rp/kWh** (minimum plus the maximum HKN payment, for a plant that sells its guarantees of origin to EKZ while the base stays at the minimum): saving {b['saving, % of net bill']} %, spread share {b['share from price spread, %']} % (discount's share about {100 - float(b['share from price spread, %'].split()[0]):.0f} %).")
+out.append('- Not covered: a base payment above 6 Rp when the reference market price is higher; the actual 2026 quarterly prices are not in this document and were not downloaded.\n')
 open(os.path.join(ROOT, 'docs', 'experiments', 'results', 'leg_value.md'), 'w').write('\n'.join(out) + '\n')
 print('\n'.join(out))

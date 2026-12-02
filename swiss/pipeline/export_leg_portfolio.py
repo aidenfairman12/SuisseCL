@@ -29,10 +29,14 @@ CONTROL = {'label': 'assumed (PV assigned to 12 of 24 metered heat-pump homes; h
            'source': 'docs/experiments/results/leg_control.md'}
 
 
+CASES = {0.06: 'EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018)', 0.08: 'reference (A-015)',
+         0.09: 'EKZ 2026 minimum plus maximum HKN payment, only if guarantees of origin are sold to EKZ (SRC-018)'}
+
+
 def export_price_block(d):
     """Export price x discount, reference community (A-073). Bills are linear in the export price; internal price = midpoint of export price and 10 Rp."""
     rows = []
-    for pe in (0.04, 0.06, 0.08, 0.10):
+    for pe in (0.04, 0.06, 0.08, 0.09, 0.10):
         pint = (pe + 0.10) / 2
         bill = d.baseline_import_cost - pe * d.exports_kwh
         pvbill = d.pv_base_bill + (P_EXP - pe) * d.exports_kwh
@@ -44,12 +48,24 @@ def export_price_block(d):
             t, pv, by = gn(disc)
             t0 = gn(0.0)[0]
             qq = lambda v: [round(float(np.quantile(v, p)), 2) for p in (0.05, 0.5, 0.95)]
-            rows.append({'export_rp_kwh': round(pe * 100), 'discount_pct': round(disc * 100), 'internal_rp_kwh': round(pint * 100, 1),
+            rows.append({'export_rp_kwh': round(pe * 100), 'case': CASES.get(round(pe, 2), ''), 'discount_pct': round(disc * 100), 'internal_rp_kwh': round(pint * 100, 1),
                          'saving_pct_of_net_bill': qq(100 * t / bill), 'share_from_price_spread_pct': qq(100 * t0 / t) if disc > 0 else [100.0, 100.0, 100.0],
                          'pv_home_chf_per_year': qq(pv / d.pv_homes), 'pv_home_pct_of_own_net_bill': qq(100 * pv / pvbill),
                          'buyer_chf_per_year': qq(by / d.buyer_homes), 'buyer_pct_of_own_bill': qq(100 * by / d.buyer_base_bill)})
     return {'label': 'assumed (prices); exports modeled', 'percentiles': '5th, 50th, 95th', 'rows': rows,
-            'note': 'reference case is export 8 Rp/kWh, discount 40 %; no registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073)'}
+            'note': 'reference case is export 8 Rp/kWh, discount 40 %; EKZ 2026 sheet (SRC-018): minimum 6.00 Rp/kWh for PV under 30 kW (the 6 Rp row), plus up to 3.00 Rp for guarantees of origin (the 9 Rp row); the actual base payment is the BFE quarterly reference market price, not stated in the sheet (A-073)'}
+
+
+def stop_block(sav, disc_only, blk):
+    r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
+    answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
+              f'the feed-in price matters more: {r40[10]:.1f} to {r40[4]:.1f} % across 10 to 4 Rp/kWh.')
+    assert len(answer.split()) < 40, len(answer.split())
+    assert 0.35 < disc_only / sav < 0.5, 'the "a bit under half" wording no longer fits the data'
+    return {'question': 'What is sharing solar in a local electricity community worth to heat-pump homes?', 'answer': answer,
+            'numbers': [num(sav, 'assumed', '% of the community net bill', 'community of 30 homes, half with solar; modeled exports, assumed prices (8 Rp/kWh export, 9 Rp internal, 40 % discount)'),
+                        num(disc_only, 'assumed', '% of the community net bill', 'the part from the 40 % grid-fee discount alone'),
+                        num(r40[4] - r40[10], 'assumed', 'percentage points of the net bill', f'swing of the saving between a 10 and a 4 Rp/kWh export price ({r40[10]:.1f} and {r40[4]:.1f} %)')]}
 
 
 def headline_text(sav, sav_q, disc_only, gap_only, ex, n, blk):
@@ -130,6 +146,7 @@ def main():
             'reconstruction_range_pct_of_imports': [round(float(np.median(ex)), 2), round(float(np.median(ex_s)), 2)],
             'control_assumed_pv': CONTROL,
         },
+        'stop': stop_block(np.median(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), export_price_block(d)),
         'chart_day_profile': {
             'title': 'A typical day in a community of 30 homes, half with solar',
             'unit': 'kW, community total', 'step_minutes': 15, 'n_draws': n,

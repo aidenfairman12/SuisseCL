@@ -62,17 +62,29 @@ Exchange under netting over a day, a month and a year against the 15-minute rule
 
 Net bill = import cost minus export price times exports, so the denominator falls as the export price rises. Internal price = midpoint of the export price and 10 Rp/kWh. The community total does not depend on the internal price; only the PV/buyer split does. Exports MODELED, prices ASSUMED. No registered source gives a 2026 EKZ feed-in rate, so no such case is shown (A-073).
 
-| export price, Rp/kWh | discount, % | internal price, Rp/kWh | saving, % of net bill | share from price spread, % | PV home, CHF/yr | PV home, % of own net bill | buyer, CHF/yr | buyer, % of own bill |
-|---|---|---|---|---|---|---|---|---|
-| 4 | 40 | 7.0 | 7.61 [6.30, 9.20] | 72.58 [72.50, 72.67] | 83.06 [69.81, 99.24] | 9.43 [6.91, 13.46] | 113.90 [89.39, 149.01] | 6.75 [5.77, 7.81] |
-| 4 | 20 | 7.0 | 6.56 [5.43, 7.94] | 84.11 [84.06, 84.17] | 78.56 [66.02, 93.47] | 8.91 [6.49, 12.89] | 91.38 [71.75, 119.57] | 5.42 [4.63, 6.26] |
-| 4 | 0 | 7.0 | 5.52 [4.57, 6.68] | 100 | 74.23 [62.20, 88.62] | 8.38 [6.06, 12.20] | 68.89 [54.11, 90.12] | 4.08 [3.49, 4.72] |
-| 6 | 40 | 8.0 | 6.38 [5.21, 7.79] | 65.55 [65.49, 65.64] | 59.70 [49.74, 71.09] | 7.95 [5.48, 12.72] | 97.19 [76.21, 127.15] | 5.76 [4.92, 6.66] |
-| 6 | 20 | 8.0 | 5.29 [4.32, 6.45] | 79.19 [79.14, 79.25] | 55.11 [46.27, 65.91] | 7.33 [5.06, 11.84] | 74.68 [58.57, 97.70] | 4.42 [3.78, 5.12] |
-| 6 | 0 | 8.0 | 4.19 [3.42, 5.10] | 100 | 50.65 [42.50, 60.31] | 6.74 [4.58, 10.95] | 52.17 [40.93, 68.25] | 3.09 [2.64, 3.58] |
-| 8 | 40 | 9.0 | 4.99 [4.02, 6.26] | 53.69 [53.66, 53.72] | 36.00 [29.57, 44.46] | 5.82 [3.77, 11.72] | 80.49 [63.05, 105.28] | 4.77 [4.07, 5.51] |
-| 8 | 20 | 9.0 | 3.83 [3.09, 4.81] | 69.86 [69.84, 69.89] | 31.58 [26.29, 38.22] | 5.11 [3.27, 10.35] | 57.98 [45.41, 75.84] | 3.43 [2.93, 3.97] |
-| 8 | 0 | 9.0 | 2.68 [2.16, 3.36] | 100 | 27.15 [22.72, 32.49] | 4.40 [2.81, 8.90] | 35.47 [27.76, 46.39] | 2.10 [1.80, 2.43] |
-| 10 | 40 | 10.0 | 3.48 [2.75, 4.42] | 29.36 [29.15, 29.51] | 12.01 [8.53, 18.20] | 2.55 [1.47, 7.08] | 63.79 [49.84, 83.42] | 3.77 [3.23, 4.37] |
-| 10 | 20 | 10.0 | 2.25 [1.78, 2.86] | 45.39 [45.14, 45.57] | 7.76 [5.52, 11.78] | 1.65 [0.94, 4.58] | 41.28 [32.20, 53.97] | 2.44 [2.09, 2.82] |
-| 10 | 0 | 10.0 | 1.02 [0.81, 1.30] | 100 | 3.49 [2.48, 5.37] | 0.75 [0.42, 2.07] | 18.71 [14.56, 24.59] | 1.11 [0.95, 1.28] |
+| export price, Rp/kWh | discount, % | case | internal price, Rp/kWh | saving, % of net bill | share from price spread, % | PV home, CHF/yr | PV home, % of own net bill | buyer, CHF/yr | buyer, % of own bill |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 | 40 |  | 7.0 | 7.61 [6.30, 9.20] | 72.58 [72.50, 72.67] | 83.06 [69.81, 99.24] | 9.43 [6.91, 13.46] | 113.90 [89.39, 149.01] | 6.75 [5.77, 7.81] |
+| 4 | 20 |  | 7.0 | 6.56 [5.43, 7.94] | 84.11 [84.06, 84.17] | 78.56 [66.02, 93.47] | 8.91 [6.49, 12.89] | 91.38 [71.75, 119.57] | 5.42 [4.63, 6.26] |
+| 4 | 0 |  | 7.0 | 5.52 [4.57, 6.68] | 100 | 74.23 [62.20, 88.62] | 8.38 [6.06, 12.20] | 68.89 [54.11, 90.12] | 4.08 [3.49, 4.72] |
+| 6 | 40 | EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018) | 8.0 | 6.38 [5.21, 7.79] | 65.55 [65.49, 65.64] | 59.70 [49.74, 71.09] | 7.95 [5.48, 12.72] | 97.19 [76.21, 127.15] | 5.76 [4.92, 6.66] |
+| 6 | 20 | EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018) | 8.0 | 5.29 [4.32, 6.45] | 79.19 [79.14, 79.25] | 55.11 [46.27, 65.91] | 7.33 [5.06, 11.84] | 74.68 [58.57, 97.70] | 4.42 [3.78, 5.12] |
+| 6 | 0 | EKZ 2026 minimum for PV under 30 kW, base payment (SRC-018) | 8.0 | 4.19 [3.42, 5.10] | 100 | 50.65 [42.50, 60.31] | 6.74 [4.58, 10.95] | 52.17 [40.93, 68.25] | 3.09 [2.64, 3.58] |
+| 8 | 40 | reference (A-015) | 9.0 | 4.99 [4.02, 6.26] | 53.69 [53.66, 53.72] | 36.00 [29.57, 44.46] | 5.82 [3.77, 11.72] | 80.49 [63.05, 105.28] | 4.77 [4.07, 5.51] |
+| 8 | 20 | reference (A-015) | 9.0 | 3.83 [3.09, 4.81] | 69.86 [69.84, 69.89] | 31.58 [26.29, 38.22] | 5.11 [3.27, 10.35] | 57.98 [45.41, 75.84] | 3.43 [2.93, 3.97] |
+| 8 | 0 | reference (A-015) | 9.0 | 2.68 [2.16, 3.36] | 100 | 27.15 [22.72, 32.49] | 4.40 [2.81, 8.90] | 35.47 [27.76, 46.39] | 2.10 [1.80, 2.43] |
+| 9 | 40 | EKZ 2026 minimum plus the maximum HKN payment of 3.00 Rp, only if guarantees of origin are sold to EKZ (SRC-018) | 9.5 | 4.26 [3.40, 5.39] | 44.05 [44.01, 44.08] | 23.92 [19.22, 31.15] | 4.39 [2.79, 10.16] | 72.14 [56.45, 94.35] | 4.27 [3.65, 4.94] |
+| 9 | 20 | EKZ 2026 minimum plus the maximum HKN payment of 3.00 Rp, only if guarantees of origin are sold to EKZ (SRC-018) | 9.5 | 3.07 [2.45, 3.88] | 61.16 [61.12, 61.19] | 19.86 [16.07, 25.04] | 3.60 [2.22, 8.57] | 49.63 [38.80, 64.90] | 2.94 [2.51, 3.40] |
+| 9 | 0 | EKZ 2026 minimum plus the maximum HKN payment of 3.00 Rp, only if guarantees of origin are sold to EKZ (SRC-018) | 9.5 | 1.88 [1.50, 2.38] | 100 | 15.43 [12.83, 18.53] | 2.80 [1.69, 6.82] | 27.12 [21.16, 35.46] | 1.60 [1.37, 1.86] |
+| 10 | 40 |  | 10.0 | 3.48 [2.75, 4.42] | 29.36 [29.15, 29.51] | 12.01 [8.53, 18.20] | 2.55 [1.47, 7.08] | 63.79 [49.84, 83.42] | 3.77 [3.23, 4.37] |
+| 10 | 20 |  | 10.0 | 2.25 [1.78, 2.86] | 45.39 [45.14, 45.57] | 7.76 [5.52, 11.78] | 1.65 [0.94, 4.58] | 41.28 [32.20, 53.97] | 2.44 [2.09, 2.82] |
+| 10 | 0 |  | 10.0 | 1.02 [0.81, 1.30] | 100 | 3.49 [2.48, 5.37] | 0.75 [0.42, 2.07] | 18.71 [14.56, 24.59] | 1.11 [0.95, 1.28] |
+
+### Where the EKZ 2026 feed-in rate falls (SRC-018)
+
+EKZ publishes for 2026 (tariff sheet valid 1 January to 31 December 2026, excl. VAT) a base payment equal to the quarterly BFE reference market price, with a minimum of **6.00 Rp/kWh for PV plants under 30 kW** (the case of a small residential plant), plus up to 3.00 Rp/kWh for guarantees of origin (HKN) if they are sold to EKZ; base plus HKN is capped at 10.96 Rp/kWh for plants under 100 kW with self-consumption, and plants under 2 kVA get no HKN payment. The sheet does not state the 2026 reference market price, so the 6.00 Rp is the only fixed published figure: the base payment can only be at or above it. The 8 Rp reference is kept (A-015).
+
+- At **6 Rp/kWh** (minimum, no HKN): saving 6.38 [5.21, 7.79] % of the net bill at a 40 % discount, of which 65.55 [65.49, 65.64] % comes from the price spread (so the discount's share is the remainder, about 34 %); at 20 % discount 5.29 [4.32, 6.45] %, at 0 % 4.19 [3.42, 5.10] %. Buyer 97.19 [76.21, 127.15] CHF, PV home 59.70 [49.74, 71.09] CHF a year. This is 1.4 points of the bill above the 8 Rp reference (4.99 [4.02, 6.26] %).
+- At **9 Rp/kWh** (minimum plus the maximum HKN payment, for a plant that sells its guarantees of origin to EKZ while the base stays at the minimum): saving 4.26 [3.40, 5.39] %, spread share 44.05 [44.01, 44.08] % (discount's share about 56 %).
+- Not covered: a base payment above 6 Rp when the reference market price is higher; the actual 2026 quarterly prices are not in this document and were not downloaded.
+
