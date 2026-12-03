@@ -5,6 +5,7 @@ Run: cl/bin/python -m pytest swiss/tests/test_dashboard.py
 import csv
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -38,16 +39,24 @@ def meta():
 
 # ---------------------------------------------------------------- parsers
 
-@pytest.mark.parametrize('path,id_col,n', [
-    ('docs/data/transformation_log.md', 'ID', 20),
-    ('docs/decisions/issues_and_risks.md', 'ID', 128),     # 128 rows incl. update rows
-    ('docs/decisions/decision_log.md', 'ID', 65),
-    ('docs/decisions/assumptions_log.md', 'ID', 59),
-    ('docs/models/model_registry.md', 'ID', 7),
-    ('docs/algorithms/algorithm_registry.md', 'ID', 13),
-    ('docs/experiments/validation_reports/validation_phase_a.md', 'ID', 9),
+# Row counts come from the files themselves, so these tests keep checking that the parsers drop, split or merge no
+# row, without fixed numbers that go stale every time a register grows.
+REGISTRY_ROW_RE = re.compile(r'^\|\s*(?:(?:SRC|DER|TR|M|D|A|ISS|ALG|EXP)-\d{3}[a-z]?|V\d+)\s*\|')
+
+
+@pytest.mark.parametrize('path,id_col', [
+    ('docs/data/transformation_log.md', 'ID'),
+    ('docs/decisions/issues_and_risks.md', 'ID'),     # update rows included
+    ('docs/decisions/decision_log.md', 'ID'),
+    ('docs/decisions/assumptions_log.md', 'ID'),
+    ('docs/models/model_registry.md', 'ID'),
+    ('docs/algorithms/algorithm_registry.md', 'ID'),
+    ('docs/experiments/validation_reports/validation_phase_a.md', 'ID'),
 ])
-def test_md_row_counts(path, id_col, n):
+def test_md_row_counts(path, id_col):
+    with open(p(path), encoding='utf-8') as f:
+        n = sum(1 for line in f if REGISTRY_ROW_RE.match(line))
+    assert n > 0
     assert len(parse_md_registry(p(path), id_col)) == n
 
 
@@ -64,14 +73,16 @@ def test_md_parser_pipe_in_code_span_and_short_row():
     assert t['rows'][1]['cells']['B'] == '' and t['rows'][1]['_parse_warnings']
 
 
-@pytest.mark.parametrize('path,n', [
-    ('docs/data/data_source_registry.csv', 39),
-    ('docs/models/parameter_registry.csv', 79),
-    ('docs/experiments/experiment_registry.csv', 26),
+@pytest.mark.parametrize('path', [
+    'docs/data/data_source_registry.csv',
+    'docs/models/parameter_registry.csv',
+    'docs/experiments/experiment_registry.csv',
 ])
-def test_csv_row_counts_and_alignment(path, n):
+def test_csv_row_counts_and_alignment(path):
+    with open(p(path), encoding='utf-8', newline='') as f:
+        n = sum(1 for rec in list(csv.reader(f))[1:] if rec and rec[0].strip())
     hdr, rows = parse_csv_registry(p(path), anchor_col='classification')
-    assert len(rows) == n
+    assert n > 0 and len(rows) == n
     assert all(len(r['cells']) == len(hdr) for r in rows)
 
 
@@ -346,9 +357,11 @@ def test_dirty_check_ignores_bundle_even_on_first_line():
 # ---------------------------------------------------------------- web UI sources are linted against ui_map (P5)
 
 def test_web_sources_are_scanned_and_figures_resolve():
-    import re
+    import glob
     srcs = dict(lint.web_sources())
-    assert any(k.endswith('system-flow-diagram.tsx') for k in srcs) and any(k.endswith('scene.tsx') for k in srcs)
+    on_disk = {os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(lint.WEB_SRC, '**', '*.ts*'), recursive=True)
+               if f.endswith(('.ts', '.tsx'))}
+    assert set(srcs) == on_disk and any(k.endswith(os.path.join('district', 'scene.tsx')) for k in srcs)
     keys = set()
     for text in srcs.values():
         keys |= set(re.findall(r'["\']((?:series|card|kpi|panel):[a-z0-9_]+)["\']', text))
