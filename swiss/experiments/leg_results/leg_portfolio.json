@@ -1697,6 +1697,329 @@
    "note": "EKZ pays the BFE quarterly reference market price for solar, at least 6.00 Rp/kWh for PV under 30 kW (SRC-018, SRC-019, A-074); guarantees of origin not included; Q1 to Q3 2026 published, Q4 shown at the minimum and at the Q1 2026 price; retail tariff unchanged (EKZ 2023); internal price = midpoint of the export-weighted price and 10 Rp/kWh"
   }
  },
+ "uncertainty_homes": {
+  "label": "modeled (exports) and measured (draws); interval from resampling the homes",
+  "rows": [
+   {
+    "reconstruction": "net",
+    "station": "all",
+    "communities": 400,
+    "saving_pct_of_net_bill": 4.99,
+    "saving_interval_90": [
+     4.7,
+     5.44
+    ],
+    "exchange_pct_of_imports": 11.52,
+    "exchange_interval_90": [
+     10.95,
+     12.14
+    ]
+   },
+   {
+    "reconstruction": "net",
+    "station": "8jB",
+    "communities": 200,
+    "saving_pct_of_net_bill": 5.41,
+    "saving_interval_90": [
+     4.91,
+     5.93
+    ],
+    "exchange_pct_of_imports": 12.18,
+    "exchange_interval_90": [
+     11.32,
+     12.88
+    ]
+   },
+   {
+    "reconstruction": "net",
+    "station": "Hg",
+    "communities": 200,
+    "saving_pct_of_net_bill": 4.7,
+    "saving_interval_90": [
+     4.22,
+     5.19
+    ],
+    "exchange_pct_of_imports": 11.06,
+    "exchange_interval_90": [
+     10.05,
+     11.78
+    ]
+   },
+   {
+    "reconstruction": "shape",
+    "station": "all",
+    "communities": 400,
+    "saving_pct_of_net_bill": 5.2,
+    "saving_interval_90": [
+     4.89,
+     5.65
+    ],
+    "exchange_pct_of_imports": 11.99,
+    "exchange_interval_90": [
+     11.38,
+     12.63
+    ]
+   },
+   {
+    "reconstruction": "shape",
+    "station": "8jB",
+    "communities": 200,
+    "saving_pct_of_net_bill": 5.63,
+    "saving_interval_90": [
+     5.09,
+     6.16
+    ],
+    "exchange_pct_of_imports": 12.69,
+    "exchange_interval_90": [
+     11.76,
+     13.38
+    ]
+   },
+   {
+    "reconstruction": "shape",
+    "station": "Hg",
+    "communities": 200,
+    "saving_pct_of_net_bill": 4.87,
+    "saving_interval_90": [
+     4.38,
+     5.4
+    ],
+    "exchange_pct_of_imports": 11.46,
+    "exchange_interval_90": [
+     10.47,
+     12.29
+    ]
+   }
+  ],
+  "replicates": 1000,
+  "interval_width_points_by_resampled_pool": {
+   "pv homes and buyers": 0.74,
+   "pv homes only": 0.69,
+   "buyers only": 0.23
+  },
+  "note": "bootstrap over homes: each replicate resamples each station's PV pool and buyer pool with replacement and redraws the 400 reference communities; interval = 5th to 95th percentile of the replicate medians; 8 Rp/kWh export price and 40 % discount fixed"
+ },
+ "battery": {
+  "label": "assumed (battery, prices); draws measured, exports modeled",
+  "percentiles": "5th, 50th, 95th",
+  "without_battery": {
+   "saving_pct_of_net_bill": [
+    4.02,
+    4.99,
+    6.26
+   ],
+   "covered_pct_of_draw": [
+    9.7,
+    11.5,
+    13.6
+   ]
+  },
+  "rows": [
+   {
+    "capacity_kwh": 25.0,
+    "delivered_kwh_per_year": [
+     5363.0,
+     5933.0,
+     6495.0
+    ],
+    "full_cycles_per_year": [
+     215.0,
+     237.0,
+     260.0
+    ],
+    "covered_pct_of_draw": [
+     11.7,
+     13.7,
+     16.1
+    ],
+    "value_chf_per_year": [
+     249.0,
+     273.0,
+     298.0
+    ],
+    "added_points": [
+     0.61,
+     0.78,
+     0.99
+    ],
+    "saving_pct_of_net_bill": [
+     4.69,
+     5.81,
+     7.19
+    ],
+    "breakeven_chf_per_kwh": [
+     119.0,
+     130.0,
+     142.0
+    ]
+   },
+   {
+    "capacity_kwh": 50.0,
+    "delivered_kwh_per_year": [
+     10014.0,
+     11163.0,
+     12241.0
+    ],
+    "full_cycles_per_year": [
+     200.0,
+     223.0,
+     245.0
+    ],
+    "covered_pct_of_draw": [
+     13.4,
+     15.7,
+     18.3
+    ],
+    "value_chf_per_year": [
+     438.0,
+     487.0,
+     535.0
+    ],
+    "added_points": [
+     1.09,
+     1.39,
+     1.79
+    ],
+    "saving_pct_of_net_bill": [
+     5.22,
+     6.44,
+     7.93
+    ],
+    "breakeven_chf_per_kwh": [
+     105.0,
+     116.0,
+     128.0
+    ]
+   },
+   {
+    "capacity_kwh": 100.0,
+    "delivered_kwh_per_year": [
+     18117.0,
+     20447.0,
+     22707.0
+    ],
+    "full_cycles_per_year": [
+     181.0,
+     204.0,
+     227.0
+    ],
+    "covered_pct_of_draw": [
+     16.5,
+     19.3,
+     22.5
+    ],
+    "value_chf_per_year": [
+     731.0,
+     822.0,
+     918.0
+    ],
+    "added_points": [
+     1.82,
+     2.34,
+     3.08
+    ],
+    "saving_pct_of_net_bill": [
+     6.03,
+     7.36,
+     9.2
+    ],
+    "breakeven_chf_per_kwh": [
+     87.0,
+     98.0,
+     110.0
+    ]
+   },
+   {
+    "capacity_kwh": 200.0,
+    "delivered_kwh_per_year": [
+     30495.0,
+     35457.0,
+     39705.0
+    ],
+    "full_cycles_per_year": [
+     152.0,
+     177.0,
+     199.0
+    ],
+    "covered_pct_of_draw": [
+     21.0,
+     25.0,
+     29.4
+    ],
+    "value_chf_per_year": [
+     1147.0,
+     1337.0,
+     1501.0
+    ],
+    "added_points": [
+     2.84,
+     3.79,
+     5.01
+    ],
+    "saving_pct_of_net_bill": [
+     7.09,
+     8.81,
+     11.08
+    ],
+    "breakeven_chf_per_kwh": [
+     68.0,
+     80.0,
+     90.0
+    ]
+   }
+  ],
+  "breakeven_median_by_export_price": [
+   {
+    "capacity_kwh": 25.0,
+    "flat 4 Rp/kWh": 256.0,
+    "flat 6 Rp/kWh": 193.0,
+    "flat 8 Rp/kWh (reference)": 130.0,
+    "flat 10 Rp/kWh": 67.0,
+    "EKZ 2026, Q4 at the minimum": 141.0,
+    "EKZ 2026, Q4 at the Q1 2026 price": 126.0
+   },
+   {
+    "capacity_kwh": 50.0,
+    "flat 4 Rp/kWh": 234.0,
+    "flat 6 Rp/kWh": 175.0,
+    "flat 8 Rp/kWh (reference)": 116.0,
+    "flat 10 Rp/kWh": 57.0,
+    "EKZ 2026, Q4 at the minimum": 127.0,
+    "EKZ 2026, Q4 at the Q1 2026 price": 113.0
+   },
+   {
+    "capacity_kwh": 100.0,
+    "flat 4 Rp/kWh": 207.0,
+    "flat 6 Rp/kWh": 152.0,
+    "flat 8 Rp/kWh (reference)": 98.0,
+    "flat 10 Rp/kWh": 44.0,
+    "EKZ 2026, Q4 at the minimum": 109.0,
+    "EKZ 2026, Q4 at the Q1 2026 price": 98.0
+   },
+   {
+    "capacity_kwh": 200.0,
+    "flat 4 Rp/kWh": 174.0,
+    "flat 6 Rp/kWh": 127.0,
+    "flat 8 Rp/kWh (reference)": 80.0,
+    "flat 10 Rp/kWh": 33.0,
+    "EKZ 2026, Q4 at the minimum": 90.0,
+    "EKZ 2026, Q4 at the Q1 2026 price": 81.0
+   }
+  ],
+  "assumptions": {
+   "power_per_hour_share_of_capacity": 0.5,
+   "round_trip_efficiency": 0.9,
+   "years": 15,
+   "interest_rate": 0.03,
+   "annuity_factor": 0.0838
+  },
+  "installed_price_reference_chf_per_kwh": {
+   "home battery 15 kWh, 2025": 586,
+   "grid battery 50 MWh, 2025": 313,
+   "label": "sourced (SRC-020), not used in any computed number"
+  },
+  "note": "one battery per community, charged only from the community surplus of a 15-minute interval and discharged only into its deficit (StromVV art. 19h para 4, 19e para 4); greedy rule; export price 8 Rp/kWh, discount 40 %; break-even = battery price per kWh of usable capacity that the yearly value pays back over 15 years at 3 %, no running costs, replacement or degradation (A-075)"
+ },
  "phase_b_comparison": {
   "exchange_pct_of_imports": [
    3,

@@ -87,6 +87,60 @@ def export_price_2026_block():
                     'internal price = midpoint of the export-weighted price and 10 Rp/kWh'}
 
 
+def uncertainty_block(df):
+    """Phase E, E2: 90 % interval of the median across bootstrap replicates over homes (leg_bootstrap.py), next to the reference
+    median of each station. Prices fixed at 8 Rp/kWh and 40 %: the interval covers the sample of homes, not the assumptions."""
+    b = pd.read_csv(os.path.join(RES, 'leg_bootstrap.csv'))
+    ref = df[(df['size'] == SETTING[0]) & (df.pv_share_asked == SETTING[1])]
+    gain = ref.buyer_ce + ref.pv_ce + DISC * (ref.buyer_cn + ref.pv_cn) - P_INT * (ref.buyer_cons_kwh + ref.pv_cons_kwh) + ref.pv_sold_kwh * (P_INT - P_EXP)
+    ref = ref.assign(saving=100 * gain / ref.baseline_bill, exchange=100 * ref.x15 / ref.imports_kwh)
+    iv = lambda v: [round(float(np.quantile(v, 0.05)), 2), round(float(np.quantile(v, 0.95)), 2)]
+    rows = []
+    for method in ('net', 'shape'):
+        for st in ('all', '8jB', 'Hg'):
+            r = ref[ref.method == method] if st == 'all' else ref[(ref.method == method) & (ref.station == st)]
+            x = b[(b.variant == 'both') & (b.method == method) & (b.station == st)]
+            rows.append({'reconstruction': method, 'station': st, 'communities': len(r),
+                         'saving_pct_of_net_bill': round(float(r.saving.median()), 2), 'saving_interval_90': iv(x.median_saving_pct),
+                         'exchange_pct_of_imports': round(float(r.exchange.median()), 2), 'exchange_interval_90': iv(x.median_exchange_pct)})
+    width = lambda v: round(float(np.quantile(v, 0.95) - np.quantile(v, 0.05)), 2)
+    parts = {v: width(b[(b.variant == v) & (b.method == 'net') & (b.station == 'all')].median_saving_pct) for v in ('both', 'pv', 'buyers')}
+    return {'label': 'modeled (exports) and measured (draws); interval from resampling the homes', 'rows': rows,
+            'replicates': int(b[b.variant == 'both'].replicate.nunique()),
+            'interval_width_points_by_resampled_pool': {'pv homes and buyers': parts['both'], 'pv homes only': parts['pv'], 'buyers only': parts['buyers']},
+            'note': 'bootstrap over homes: each replicate resamples each station\'s PV pool and buyer pool with replacement and redraws the 400 reference '
+                    'communities; interval = 5th to 95th percentile of the replicate medians; 8 Rp/kWh export price and 40 % discount fixed'}
+
+
+def battery_block():
+    """Phase E, E3: a shared battery for the reference community (A-075), net reconstruction, 40 % discount (leg_battery.py)."""
+    from swiss.experiments import leg_battery as lbx
+    from swiss.experiments import leg_export_2026 as e26
+    bdf = pd.read_csv(lbx.OUT)
+    a = e26.arrays(pd.read_csv(e26.QCSV), 'net')
+    pc = lbx.price_cases()
+    ref = pc['flat 8 Rp/kWh (reference)']
+    qq = lambda v, d=2: [round(float(np.quantile(v, p)), d) for p in (0.05, 0.5, 0.95)]
+    rows, by_price = [], []
+    for cap in lbx.CAPACITIES:
+        b, chq = lbx.battery_arrays(bdf, 'net', cap)
+        r = lbx.evaluate(a, b, chq, cap, ref, DISC)
+        rows.append({'capacity_kwh': cap, 'delivered_kwh_per_year': qq(r.discharged_kwh, 0), 'full_cycles_per_year': qq(r.cycles, 0),
+                     'covered_pct_of_draw': qq(r.covered_pct, 1), 'value_chf_per_year': qq(r.value_chf, 0), 'added_points': qq(r.added_points),
+                     'saving_pct_of_net_bill': qq(r.saving_pct), 'breakeven_chf_per_kwh': qq(r.breakeven_chf_per_kwh, 0)})
+        by_price.append({'capacity_kwh': cap, **{name: round(float(np.median(lbx.evaluate(a, b, chq, cap, p, DISC).breakeven_chf_per_kwh)), 0) for name, p in pc.items()}})
+    base = e26.evaluate(a, ref, DISC)
+    return {'label': 'assumed (battery, prices); draws measured, exports modeled', 'percentiles': '5th, 50th, 95th',
+            'without_battery': {'saving_pct_of_net_bill': qq(base.saving_pct), 'covered_pct_of_draw': qq(100 * a['x15'].sum(1) / a['imports_kwh'].sum(1), 1)},
+            'rows': rows, 'breakeven_median_by_export_price': by_price,
+            'assumptions': {'power_per_hour_share_of_capacity': lbx.C_RATE, 'round_trip_efficiency': lbx.ETA_RT, 'years': lbx.YEARS, 'interest_rate': lbx.RATE,
+                            'annuity_factor': round(lbx.ANNUITY, 4)},
+            'installed_price_reference_chf_per_kwh': {'home battery 15 kWh, 2025': 586, 'grid battery 50 MWh, 2025': 313, 'label': 'sourced (SRC-020), not used in any computed number'},
+            'note': 'one battery per community, charged only from the community surplus of a 15-minute interval and discharged only into its deficit '
+                    '(StromVV art. 19h para 4, 19e para 4); greedy rule; export price 8 Rp/kWh, discount 40 %; break-even = battery price per kWh of usable '
+                    'capacity that the yearly value pays back over 15 years at 3 %, no running costs, replacement or degradation (A-075)'}
+
+
 def stop_block(sav, disc_only, blk):
     r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
     answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
@@ -204,6 +258,8 @@ def main():
         },
         'sensitivity_saving_pct_gross_import_cost': {f'discount {int(dc * 100)} %': q(100 * gain(d, dc) / d.baseline_import_cost) for dc in (0.4, 0.2, 0.0)},
         'sensitivity_export_price': {**export_price_block(d), 'ekz_2026': export_price_2026_block()},
+        'uncertainty_homes': uncertainty_block(df),
+        'battery': battery_block(),
         'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)',
                                'note': 'kept for the record; the gap to the real-home result is not explained (ISS-058), so it is not used in the headline'},
         'labels': {'measured': 'real household meter readings', 'modeled': 'built by the reconstruction from measured readings and a PV model',
