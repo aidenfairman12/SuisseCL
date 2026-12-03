@@ -1,6 +1,6 @@
 # Phase D completion report: energy community with real homes (D1 to D6)
 
-Date: 2026-12-02 (gate-preparation update, D-061) · Status: **implemented (D-058, D-059, D-060); not yet approved at the phase gate.** D5 was authorised afterwards and ran on metered homes with ASSUMED PV (section 11). Interpretation is marked "reading". Labels: measured, modeled, assumed (assumption), constructed.
+Date: 2026-12-03 (approved at the gate, D-063) · Status: **implemented (D-058, D-059, D-060); approved by the owner at the phase gate 2026-12-03 (D-063).** D5 was authorised afterwards and ran on metered homes with ASSUMED PV (section 11). Interpretation is marked "reading". Labels: measured, modeled, assumed (assumption), constructed.
 
 ## 1. Summary
 

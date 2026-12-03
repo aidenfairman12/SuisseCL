@@ -7,7 +7,7 @@ Authorisation, changes and the final scope are to be recorded in docs/decisions/
 # Phase D — Energy community with real homes
 
 **Document type:** Agent execution specification
-**Status:** Authorised 2026-12-02 (D-058) for D1 to D4 and D6. D5 authorised 2026-12-02 (D-059).
+**Status:** Authorised 2026-12-02 (D-058) for D1 to D4 and D6. D5 authorised 2026-12-02 (D-059). Phase D approved at the gate 2026-12-03 (D-063).
 **Reopens:** a project marked complete. Phases A to C stay frozen (see acceptance criterion 9).
 
 ---
