@@ -30,7 +30,7 @@
  },
  "headline": {
   "text": "A community of 30 heat-pump homes, half of them with solar, saves about 5.0 % of its net electricity bill by sharing the solar (range 4.0 to 6.3 % across 400 constructed communities; ASSUMED prices, MODELED exports). The new 40 % grid-fee discount alone accounts for 2.3 % of the bill (assumed); the other 2.7 % comes from the assumed gap between the retail and the 8 Rp/kWh export price, not from the discount; at an export price of 4 Rp the saving is 7.6 % and at 10 Rp 3.5 % (assumed). 11.5 % of the community's grid imports are covered by neighbours' solar (modeled). With ASSUMED solar on 12 of 24 metered homes, steering heat pumps to the community adds only 0.4 percentage points of the bill beyond tariff-only steering and raises the community's highest 15-minute import by 34 %, or 11 % with a peak term.",
-  "verdict_vs_phase_b": "not compared: the difference to the Phase B composite is unexplained (ISS-058); absolute numbers only",
+  "verdict_vs_phase_b": "explained by E4 (phase_b_gap): mostly PV on every Phase B building and real homes exchanging more at the same PV share; absolute numbers only",
   "exchange_pct_of_imports": {
    "value": 11.515,
    "label": "modeled",
@@ -2030,7 +2030,133 @@
    1.4
   ],
   "label": "modeled, composite of six buildings (Phase B section 7)",
-  "note": "kept for the record; the gap to the real-home result is not explained (ISS-058), so it is not used in the headline"
+  "note": "kept for the record; the gap to the real-home result is decomposed in phase_b_gap (E4, ISS-058); not used in the headline"
+ },
+ "phase_b_gap": {
+  "label": "modeled (composite loads and all PV; real-home exports); real-home draws measured",
+  "rows": [
+   {
+    "case": "Composite, PV on all six (Phase B)",
+    "step": "hour",
+    "members": 1,
+    "kind": "composite",
+    "exchange_pct_of_imports": [
+     2.92,
+     2.92,
+     2.92
+    ],
+    "exports_pct_of_imports": 48.5
+   },
+   {
+    "case": "Composite, PV on all six at ratio 0.5",
+    "step": "hour",
+    "members": 1,
+    "kind": "composite",
+    "exchange_pct_of_imports": [
+     1.71,
+     1.71,
+     1.71
+    ],
+    "exports_pct_of_imports": 27.6
+   },
+   {
+    "case": "Composite, PV on three of six",
+    "step": "hour",
+    "members": 20,
+    "kind": "composite",
+    "exchange_pct_of_imports": [
+     3.33,
+     9.41,
+     12.57
+    ],
+    "exports_pct_of_imports": 20.6
+   },
+   {
+    "case": "Real homes, all with PV (net)",
+    "step": "hour",
+    "members": 400,
+    "kind": "real homes",
+    "exchange_pct_of_imports": [
+     6.6,
+     7.71,
+     9.28
+    ],
+    "exports_pct_of_imports": 94.3
+   },
+   {
+    "case": "Real homes, all with PV (net)",
+    "step": "15 min",
+    "members": 400,
+    "kind": "real homes",
+    "exchange_pct_of_imports": [
+     6.38,
+     7.48,
+     9.03
+    ],
+    "exports_pct_of_imports": 94.3
+   },
+   {
+    "case": "Real homes, half with PV (net)",
+    "step": "hour",
+    "members": 400,
+    "kind": "real homes",
+    "exchange_pct_of_imports": [
+     9.85,
+     11.67,
+     13.78
+    ],
+    "exports_pct_of_imports": 37.3
+   },
+   {
+    "case": "Real homes, half with PV (net)",
+    "step": "15 min",
+    "members": 400,
+    "kind": "real homes",
+    "exchange_pct_of_imports": [
+     9.7,
+     11.52,
+     13.58
+    ],
+    "exports_pct_of_imports": 37.3
+   }
+  ],
+  "ranges": "composite with PV on three of six: lowest, median and highest of the 20 choices; real homes: 5th, 50th and 95th percentile of 400 communities",
+  "path_a": [
+   {
+    "step": "PV on three of the six buildings instead of all six",
+    "from": 2.92,
+    "to": 9.41
+   },
+   {
+    "step": "real homes instead of the composite, half with PV",
+    "from": 9.41,
+    "to": 11.67
+   },
+   {
+    "step": "15 minutes instead of hours",
+    "from": 11.67,
+    "to": 11.52
+   }
+  ],
+  "path_b": [
+   {
+    "step": "real homes instead of the composite, all with PV",
+    "from": 2.92,
+    "to": 7.71
+   },
+   {
+    "step": "half the homes with PV instead of all",
+    "from": 7.71,
+    "to": 11.67
+   },
+   {
+    "step": "15 minutes instead of hours",
+    "from": 11.67,
+    "to": 11.52
+   }
+  ],
+  "not_built": "the composite at 15 minutes (needs the CityLearn 15-minute datasets, not committed)",
+  "note": "zero action everywhere; exchange = min(community feed-in, community draw) per step, % of community draw; the composite with PV on all six reproduces Phase B (4,607 of 157,880 kWh); the two paths split the gap differently because the steps interact"
  },
  "labels": {
   "measured": "real household meter readings",

@@ -141,6 +141,36 @@ def battery_block():
                     'capacity that the yearly value pays back over 15 years at 3 %, no running costs, replacement or degradation (A-075)'}
 
 
+def phase_b_gap_block():
+    """Phase E, E4: the exchange gap between the Phase B composite and the real homes, one change at a time (leg_gap.py, zero action, same rule)."""
+    g = pd.read_csv(os.path.join(RES, 'leg_gap.csv'))
+    rows = []
+    for case in ('Composite, PV on all six (Phase B)', 'Composite, PV on all six at ratio 0.5', 'Composite, PV on three of six',
+                 'Real homes, all with PV (net)', 'Real homes, half with PV (net)'):
+        for step in ('hour', '15 min'):
+            x = g[(g.case == case) & (g.step == step)]
+            if len(x):
+                v = x.exchange_pct_of_imports
+                rows.append({'case': case, 'step': step, 'members': len(x), 'kind': x.kind.iloc[0],
+                             'exchange_pct_of_imports': [round(float(v.min() if len(x) <= 20 else v.quantile(0.05)), 2), round(float(v.median()), 2),
+                                                         round(float(v.max() if len(x) <= 20 else v.quantile(0.95)), 2)],
+                             'exports_pct_of_imports': round(float(x.exports_pct_of_imports.median()), 1)})
+    med = lambda case, step: round(float(g[(g.case == case) & (g.step == step)].exchange_pct_of_imports.median()), 2)
+    a0, a1 = med('Composite, PV on all six (Phase B)', 'hour'), med('Composite, PV on three of six', 'hour')
+    rh, rq, b1 = med('Real homes, half with PV (net)', 'hour'), med('Real homes, half with PV (net)', '15 min'), med('Real homes, all with PV (net)', 'hour')
+    return {'label': 'modeled (composite loads and all PV; real-home exports); real-home draws measured', 'rows': rows,
+            'ranges': 'composite with PV on three of six: lowest, median and highest of the 20 choices; real homes: 5th, 50th and 95th percentile of 400 communities',
+            'path_a': [{'step': 'PV on three of the six buildings instead of all six', 'from': a0, 'to': a1},
+                       {'step': 'real homes instead of the composite, half with PV', 'from': a1, 'to': rh},
+                       {'step': '15 minutes instead of hours', 'from': rh, 'to': rq}],
+            'path_b': [{'step': 'real homes instead of the composite, all with PV', 'from': a0, 'to': b1},
+                       {'step': 'half the homes with PV instead of all', 'from': b1, 'to': rh},
+                       {'step': '15 minutes instead of hours', 'from': rh, 'to': rq}],
+            'not_built': 'the composite at 15 minutes (needs the CityLearn 15-minute datasets, not committed)',
+            'note': 'zero action everywhere; exchange = min(community feed-in, community draw) per step, % of community draw; the composite with PV on all six '
+                    'reproduces Phase B (4,607 of 157,880 kWh); the two paths split the gap differently because the steps interact'}
+
+
 def stop_block(sav, disc_only, blk):
     r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
     answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
@@ -234,7 +264,7 @@ def main():
         'headline': {
             'text': headline_text(np.median(sav_bill), q(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), np.median(100 * g0 / d.baseline_bill),
                                   np.median(ex), len(d), export_price_block(d)),
-            'verdict_vs_phase_b': 'not compared: the difference to the Phase B composite is unexplained (ISS-058); absolute numbers only',
+            'verdict_vs_phase_b': 'explained by E4 (phase_b_gap): mostly PV on every Phase B building and real homes exchanging more at the same PV share; absolute numbers only',
             'exchange_pct_of_imports': num(np.median(ex), 'modeled', '% of community imports', 'exports reconstructed from daily totals (M-008); 5th, 50th and 95th percentile ' + str(q(ex))),
             'exchange_pct_of_imports_all_pv': num(100 * (allpv.x15 / allpv.imports_kwh).median(), 'modeled', '% of community imports', 'every home has PV'),
             'saving_pct_of_net_bill': num(np.median(sav_bill), 'assumed', '% of the community net bill', 'tariff, 9 Rp internal price, 8 Rp export price and 40 % discount are assumptions; 5th, 50th and 95th percentile ' + str(q(sav_bill))),
@@ -261,7 +291,8 @@ def main():
         'uncertainty_homes': uncertainty_block(df),
         'battery': battery_block(),
         'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)',
-                               'note': 'kept for the record; the gap to the real-home result is not explained (ISS-058), so it is not used in the headline'},
+                               'note': 'kept for the record; the gap to the real-home result is decomposed in phase_b_gap (E4, ISS-058); not used in the headline'},
+        'phase_b_gap': phase_b_gap_block(),
         'labels': {'measured': 'real household meter readings', 'modeled': 'built by the reconstruction from measured readings and a PV model',
                    'assumed': 'depends on a stated assumption (A-062, A-067, A-068)'},
     }
