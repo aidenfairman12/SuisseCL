@@ -62,6 +62,17 @@ export function Linkified({ text }: { text: string }) {
 }
 
 export const short = (s: string, k: number) => (s.length > k ? s.slice(0, k - 1) + "…" : s);
+
+/** Text for readers without registry IDs in brackets, e.g. "a composite of sampled meters (ISS-018)" -> "a composite of sampled meters". The audit keeps the IDs. */
+export const withoutIds = (s: string) =>
+  s.replace(/\s*\((?:(?:see|cf\.)\s+)?(?:(?:SRC|DER|TR|ISS|ALG|EXP|R|M|D|A)-\d{3}[a-z]?(?:,\s*|;\s*|\s+and\s+)?)+\)/g, "").replace(/\s+([.,;:])/g, "$1").trim();
+
+/** A link to a registry entry that reads as words: its display name or shortened title instead of its ID. */
+export function PlainNodeLink({ id, className, max = 48 }: { id: string; className?: string; max?: number }) {
+  const { nodes } = useBundle();
+  const n = nodes[id];
+  return <NodeLink id={id} label={n ? short(withoutIds(n.display_name || n.title), max) : id} className={cn("font-sans", className)} />;
+}
 /** Titles are cut at the first sentence/clause; drop the dangling punctuation. */
 export const cleanTitle = (s: string) => s.replace(/[;:,\s]+$/, "");
 export const kindLabel = (k: string) => KIND_LABEL[k] ?? k;

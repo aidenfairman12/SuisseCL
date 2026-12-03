@@ -1,6 +1,6 @@
 # SuisseCL — audit dashboard (web UI)
 
-Next.js static export that shows where every number of the Swiss Phase A simulation comes from. It holds no facts of
+Next.js static export of the SuisseCL results, showing where every number comes from. It holds no facts of
 its own: it only reads `public/bundle/*.json`, which the Python side generates from the repository's registries, QC
 reports, canonical data and results.
 
@@ -16,7 +16,7 @@ npm run dev      # http://localhost:3000
 npm run build    # static site in web/out (type-check included); npm run lint
 ```
 
-- Pages: Overview (home), District, Results (Phase A controllers), **Scenarios** and **Controllers** (Phase B: the solar/battery/building-model ladder, exact ceilings, RL learners and the receding-horizon planner on the held-out weeks), Inputs, Model, Audit, Glossary. The audit card opens as a side sheet; `?node=ID` deep-links to a card.
+- Pages: **Energy community** (home, the community study, read from `leg.json`); **Earlier study** (`/district/`, the six-building district, with its detail pages Scenarios, Controllers, Climate, Cooling, Houses and Explorer, linked from its findings); **Methods** (with the Model and Inputs sections); **Audit** (with the Glossary tab). The audit card opens as a side sheet; `?node=ID` deep-links to a card. Old addresses (`/community/`, `/overview/`, `/results/`, `/model/`, `/inputs/`, `/glossary/`) send visitors to the new place.
 - Phase B pages read two extra bundle files, `scenarios.json` and `controllers.json`, written by `swiss/dashboard/phase_b.py` (called from `build_bundle.py`) from committed result files only (`swiss/experiments/oracle_results`, `rl_results`, `mpc_results`). Their prose lives in the `_phase_b` section of `ui_map.yaml`; numbers in it come from `{pb.*}` placeholders and `lint.py` checks them like the story prose. Phase C pages can add another `build_*` function and bundle file the same way.
 - Two data sources: the audit bundle (`public/bundle/*.json`, built by `swiss/dashboard/build_bundle.py`) and the **data contract v1** (`public/bundle/sim/`, built by `swiss/contract/export_v1.py`; types and hooks in `src/lib/contract/`, spec in `docs/dashboard/data_contract_v1.md`).
 - Hand-written mapping of UI elements to registry nodes: `swiss/dashboard/ui_map.yaml`. `lint.py` fails if the UI opens a
@@ -39,7 +39,7 @@ Licence checks done 2026-11-17 (public documentation read; **not a legal review*
 cite the source and do not imply endorsement); Energy-Charts is CC BY 4.0 with attribution "energy-charts.info" for the endpoints and countries used (not the restricted day-ahead prices).
 
 **Open compliance items now that the site is public** (none is solved by the hosting choice):
-1. CC BY expects a link to the licence and a note that the data was changed; the footer gives publisher and licence text but not yet links or the change note.
+1. CC BY expects a link to the licence and a note that the data was changed: done in Phase E (the footer links the CC BY 4.0 terms for every source under that licence and says how the project changed the data).
 2. The EPFL article is CC BY-NC-ND: show only aggregate statistics from the dataset (CC BY 4.0), never reproduce the article.
 3. Vercel Hobby is for non-commercial use only.
 4. Whether unvalidated work in progress should stay visible is the owner's call; the dashboard labels it as such.

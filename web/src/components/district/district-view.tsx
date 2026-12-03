@@ -20,7 +20,12 @@ const EVENTS: Record<string, string> = {
 /** Jump entries that come from the per-hour tags of a run; the Phase B and Phase C scenarios add their own targets from their manifest. */
 const SCENARIO_EVENTS: Record<string, string> = { ...EVENTS, district_exporting: "Export hour" };
 const PHASE_A = "phase_a";
-const PHASE_A_LABEL = "Phase A (today)";
+const PHASE_A_LABEL = "Today";
+/** "Phase B (solar, battery, 2023)" → "Solar, battery, 2023"; "Phase C, wider cooling" → "Wider cooling": phase letters mean nothing to a visitor. */
+const plainLabel = (label: string) => {
+  const t = label.replace(/^Phase [A-D]\s*(?:\((.*)\)|,\s*(.*))$/, (_m, a?: string, b?: string) => a ?? b ?? label);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 const num = (b: BuildingInfo, key: string) => { const a = b.attributes[key]; return a?.available && typeof a.value === "number" ? a.value : null; };
 /** "Single-family house (low use)" → "House, low use"; "Apartment building (large)" → "Apartments, large". */
@@ -154,7 +159,7 @@ export function DistrictView({ controller: controllerProp, onController, variant
     setScenarioId(id); setStep(null); setPlaying(false); setSelectedBuilding("");
     setEventTag(scenarioIndex?.scenarios.find((e) => e.id === id)?.jump_targets[0]?.id ?? "district_daily_peak");   // a scenario with a heat wave offers it first
   };
-  const switchOptions = [{ id: PHASE_A, label: PHASE_A_LABEL }, ...(scenarioIndex?.scenarios ?? []).map((e) => ({ id: e.id, label: e.label, title: e.description }))];
+  const switchOptions = [{ id: PHASE_A, label: PHASE_A_LABEL }, ...(scenarioIndex?.scenarios ?? []).map((e) => ({ id: e.id, label: plainLabel(e.label), title: e.description }))];
   const switchEl = scenarioIndex && scenarioIndex.scenarios.length > 0 ? <ScenarioSwitch options={switchOptions} value={scenarioId} onChange={chooseScenario} /> : null;
 
   if (!manifest || !buildings || !conditions || !run || (scnId && !scn)) {
@@ -261,7 +266,7 @@ export function DistrictView({ controller: controllerProp, onController, variant
     <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4 px-4 pt-4 sm:px-6 sm:pt-5">
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">The district, hour by hour{scn ? ` · ${scn.manifest.scenario.short_label}` : ""}</p>
+          <p className="text-sm font-medium text-zinc-500">The district, hour by hour{scn ? `: ${plainLabel(scn.manifest.scenario.label).toLowerCase()}` : ""}</p>
           <p className="text-lg font-semibold tracking-tight sm:text-xl">Six heat-pump buildings on Swiss weather and tariffs</p>
         </div>
         <div className="flex flex-wrap gap-2">

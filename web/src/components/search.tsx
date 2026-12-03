@@ -73,7 +73,7 @@ export function SearchButton() {
   return (
     <>
       <Button variant="outline" size="sm" className="gap-2 text-muted-foreground" onClick={() => setOpen(true)}>
-        <Search className="size-3.5" /> Search IDs and topics <kbd className="rounded border px-1 text-[10px]">⌘K</kbd>
+        <Search className="size-3.5" /> <span className="hidden sm:inline">Search the audit</span><span className="sm:hidden">Search</span> <kbd className="hidden rounded border px-1 text-[10px] sm:inline">⌘K</kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQuery(""); }} title="Search" description="Type an ID such as D-017a, or a word">
         <Command shouldFilter={false}>

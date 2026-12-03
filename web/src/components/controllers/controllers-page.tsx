@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { EChartsOption } from "echarts";
-import { NodeLink } from "@/components/audit/bits";
+import { NodeLink, withoutIds } from "@/components/audit/bits";
 import { Chart } from "@/components/charts/echarts";
 import { Fold, Lead, Loading, Note, PB_COLOURS, Section, Table, fmt, signed } from "@/components/phase-b/shared";
 import { useBundleFile } from "@/lib/bundle";
@@ -186,7 +186,7 @@ export function ControllersPage() {
         <Note>{p.tradeoff_note as string}</Note>
       </Section>
 
-      <Section title="S3: comfort when the planner's room model is wrong" classes={["modeled", "assumption"]}>
+      <Section title="Comfort when the planner's room model is wrong" classes={["modeled", "assumption"]}>
         <Table
           head={["Planner", "Model error (heat loss and capacity)", "Comfort margin (K)", "Online correction", "Bill saved (%)", "Hours too cold (K·h)"]}
           rows={d.model_error_s3.map((m) => [
@@ -217,14 +217,16 @@ export function ControllersPage() {
 
       <Section title={p.limitations_title as string}>
         <Lead>{p.limitations_intro as string}</Lead>
-        <ul className="grid gap-2 md:grid-cols-2">
-          {d.limitations.map((l) => (
-            <li key={l.id} className="space-y-1 rounded-xl border bg-card p-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2"><NodeLink id={l.id} /><span className="text-xs text-muted-foreground">{l.status}</span></div>
-              <p className="text-sm">{l.title}</p>
-            </li>
-          ))}
-        </ul>
+        <Fold title={`The ${d.limitations.length} entries from the registers`}>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {d.limitations.map((l) => (
+              <li key={l.id} className="space-y-1 rounded-xl border bg-card p-3 text-sm">
+                <p className="text-xs text-muted-foreground">{l.status}</p>
+                <p className="text-sm">{withoutIds(l.title)} <NodeLink id={l.id} label="details" className="font-sans text-xs" /></p>
+              </li>
+            ))}
+          </ul>
+        </Fold>
       </Section>
 
       <Note>Sources: {d.sources.join(", ")}. Every number is read from committed result files at build time. Savings are changes of the bill on the eight test weeks; the exact optimum is a perfect-foresight upper reference, not a controller.</Note>

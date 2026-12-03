@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { NodeLink } from "@/components/audit/bits";
+import { NodeLink, withoutIds } from "@/components/audit/bits";
 import { Fold, Lead, Loading, Note, Section, Table, fmt, signed } from "@/components/phase-b/shared";
 import { ArchetypeSelector, Pills, heat, useArchetype } from "@/components/phase-c/shared";
 import { useBundleFile } from "@/lib/bundle";
@@ -161,14 +161,16 @@ export function CoolingPage() {
 
       <Section title={p.limitations_title as string}>
         <Lead>{p.limitations_intro as string}</Lead>
-        <ul className="grid gap-2 md:grid-cols-2">
-          {d.limitations.map((l) => (
-            <li key={l.id} className="space-y-1 rounded-xl border bg-card p-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2"><NodeLink id={l.id} /><span className="text-xs text-muted-foreground">{l.status}</span></div>
-              <p className="text-sm">{l.title}</p>
-            </li>
-          ))}
-        </ul>
+        <Fold title={`The ${d.limitations.length} entries from the registers`}>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {d.limitations.map((l) => (
+              <li key={l.id} className="space-y-1 rounded-xl border bg-card p-3 text-sm">
+                <p className="text-xs text-muted-foreground">{l.status}</p>
+                <p className="text-sm">{withoutIds(l.title)} <NodeLink id={l.id} label="details" className="font-sans text-xs" /></p>
+              </li>
+            ))}
+          </ul>
+        </Fold>
       </Section>
       <Note>Sources: {d.sources.join(", ")}. Every number is read from committed result files at build time; the export price is {fmt(d.meta.export_price_rp, 0)} Rp/kWh. Savings are changes of the bill against the thermostat.</Note>
     </div>

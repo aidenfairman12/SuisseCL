@@ -1,7 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Linkified, NodeLink, cleanTitle, short } from "@/components/audit/bits";
+import { GlossaryPage } from "@/components/glossary-page";
 import { RegistryBrowser } from "@/components/registry-browser";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -116,21 +118,27 @@ function Snapshot() {
   );
 }
 
+const TABS = ["registry", "validation", "issues", "reports", "snapshot", "glossary"];
+
 export function AuditPage() {
+  // ?tab=glossary (the glossary's links) or any other tab name opens that tab
+  const tab = useSearchParams().get("tab");
   return (
-    <Tabs defaultValue="registry">
-      <TabsList>
+    <Tabs defaultValue={tab && TABS.includes(tab) ? tab : "registry"}>
+      <TabsList className="h-auto flex-wrap">
         <TabsTrigger value="registry">Registry</TabsTrigger>
         <TabsTrigger value="validation">Validation</TabsTrigger>
         <TabsTrigger value="issues">Known limitations</TabsTrigger>
         <TabsTrigger value="reports">Quality reports</TabsTrigger>
         <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
+        <TabsTrigger value="glossary">Glossary</TabsTrigger>
       </TabsList>
       <TabsContent value="registry" className="pt-4"><RegistryBrowser /></TabsContent>
       <TabsContent value="validation" className="pt-4"><Validation /></TabsContent>
       <TabsContent value="issues" className="pt-4"><KnownLimitations /></TabsContent>
       <TabsContent value="reports" className="pt-4"><Reports /></TabsContent>
       <TabsContent value="snapshot" className="pt-4"><Snapshot /></TabsContent>
+      <TabsContent value="glossary" className="pt-4"><GlossaryPage /></TabsContent>
     </Tabs>
   );
 }

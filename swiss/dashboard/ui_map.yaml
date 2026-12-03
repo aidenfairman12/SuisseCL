@@ -75,9 +75,9 @@ _pages:           # the question each Explore page answers
   model: How do the measured inputs become heat demand, storage and electricity use?
   results: What does each control rule do to the bill, the highest grid draw and the electricity bought, and when in the year?
   audit: Where does every number come from, and what are its known limits?
-  scenarios: Which solar, battery, building and price assumptions does Phase B add, and how much of the bill could an ideal controller save at each step?
+  scenarios: Which solar, battery, building and price assumptions does the district add step by step, and how much of the bill could an ideal controller save at each step?
   controllers: How much of that ideal saving do real controllers reach, and what do forecasts, peaks and model errors change?
-  climate: What weather does Phase C use for a warmer climate, how was it built from the Swiss climate scenarios, and how far can it be trusted?
+  climate: What weather do the warmer-climate runs use, how was it built from the Swiss climate scenarios, and how far can it be trusted?
   cooling: What do warming and cooling adoption change in the district's electricity use, in what solar covers, in the grid draw and in what controllers can save?
   explorer: What does one climate, one cooling level and one controller do to the district's energy over the year and hour by hour in a July week?
   houses: What does cooling add to each kind of house, how much of it does solar cover, and what reaches the grid?
@@ -88,7 +88,7 @@ _pages:           # the question each Explore page answers
 _phase_b:
   scenarios:
     intro: >
-      Phase A simulated heating and hot water only. Phase B adds solar panels, a battery, a building thermal model and richer
+      The first runs simulated heating and hot water only. This step adds solar panels, a battery, a building thermal model and richer
       prices, one rung at a time, and asks the same question at each rung: how much of the electricity bill could an ideal
       controller with perfect foresight save? Every solar size, battery size, export price and building parameter on this page
       is an assumption, not a measurement of these buildings.
@@ -222,7 +222,7 @@ _phase_b:
 _phase_c:
   climate:
     intro: >
-      Phase C asks what a warmer climate and cooling do to the district. The weather is the observed 2023 year at Kloten with the
+      These runs ask what a warmer climate and cooling do to the district. The weather is the observed 2023 year at Kloten with the
       change of the Swiss CH2025 climate scenarios added for two global warming levels. A heat-wave week taken from the same scenarios
       can be inserted into the July test week. Everything on this page is constructed weather, not a forecast of a particular year.
     construction:

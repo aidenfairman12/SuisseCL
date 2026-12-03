@@ -1,6 +1,6 @@
 "use client";
 import type { EChartsOption } from "echarts";
-import { ClassBadge, NodeLink } from "@/components/audit/bits";
+import { ClassBadge, PlainNodeLink } from "@/components/audit/bits";
 import { Chart } from "@/components/charts/echarts";
 import { Fold, Lead, Loading, Note, PB_COLOURS, Section, Table, fmt } from "@/components/phase-b/shared";
 import { useBundleFile } from "@/lib/bundle";
@@ -62,7 +62,12 @@ export function ScenariosPage() {
               </div>
               <p className="text-sm text-muted-foreground">{s.adds}</p>
               <p className="text-xs text-muted-foreground">Yearly bill without control: {fmt(s.zero_bill_year_chf, 0)} CHF · ideal saving {fmt(s.saving_year_pct, 1)} % of the year{s.saving_week_pct != null && <> · {fmt(s.saving_week_pct, 1)} % of the test weeks</>}</p>
-              <p className="flex flex-wrap gap-x-3 text-xs">{s.nodes.map((n) => <NodeLink key={n} id={n} />)}</p>
+              {s.nodes.length > 0 && (
+                <details className="text-xs">
+                  <summary className="cursor-pointer text-muted-foreground">Assumptions and decisions behind this step ({s.nodes.length})</summary>
+                  <ul className="mt-1.5 space-y-1 pl-3">{s.nodes.map((n) => <li key={n}><PlainNodeLink id={n} className="text-xs" max={140} /></li>)}</ul>
+                </details>
+              )}
             </div>
           ))}
         </div>

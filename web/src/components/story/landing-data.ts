@@ -32,10 +32,16 @@ export function useLanding() {
     const adoption = ["low", "medium", "high"].map((a) => ({ id: a, kwh: cell(`${warm}_${a}`).cooling_kwh.baseline }));
     const cooled = central.filter((c) => ["low", "medium", "high"].includes(c.adoption));
     const of = (key: string, f: (c: Ctl) => number) => range(central.map((c) => f(c.controllers[key])));
+    // cooling in the warm typical year alone: one apartment building cooled (low, medium, high) or the wider assignment (high_alt)
+    const warmCooled = central.filter((c) => c.scenario === warm && c.adoption !== "none");
+    const one = warmCooled.filter((c) => ["low", "medium", "high"].includes(c.adoption));
+    const wide = warmCooled.find((c) => c.adoption === "high_alt");
     return {
       buildings: houses?.buildings.length ?? null,
       levels, heatNow, heatWarm, heatFallPct: (1 - heatWarm / heatNow) * 100, warmLabel: cooling.scenario_labels[warm],
       adoption, coolingRange: range(cooled.map((c) => c.cooling_kwh.baseline)),
+      heatDrop: heatNow - heatWarm, coolOneWarm: range(one.map((c) => c.cooling_kwh.baseline)), coolWideWarm: wide ? wide.cooling_kwh.baseline : null,
+      pvWarm: range(warmCooled.filter((c) => c.pv_cooling_share.thermostat).map((c) => c.pv_cooling_share.thermostat!.pv * 100)),
       pvCoverage: range(cooled.map((c) => c.pv_cooling_share.thermostat!.pv * 100)),
       ladder: scen.ladder,
       mpcShare: of("mpc", (c) => c.share_of_ceiling_pct), ruleShare: of("pv_rule", (c) => c.share_of_ceiling_pct),

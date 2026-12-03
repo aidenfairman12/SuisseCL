@@ -1,2 +1,5 @@
-import { StoryPage } from "@/components/story/story-page";
-export default function Page(){return <StoryPage/>;}
+import { CommunityHome } from "@/components/story/community-home";
+
+export default function Page() {
+  return <CommunityHome />;
+}
