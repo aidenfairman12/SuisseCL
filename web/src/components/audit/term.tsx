@@ -17,7 +17,7 @@ export function Term({ id, children }: { id: string; children?: ReactNode }) {
       <TooltipContent className="max-w-sm flex-col items-start">
         <span className="font-semibold">{g.term}</span>
         <span>{g.definition}</span>
-        <Link href={`/glossary/#${g.id}`} className="underline">All terms</Link>
+        <Link href={`/audit/?tab=glossary#${g.id}`} className="underline">All terms</Link>
       </TooltipContent>
     </Tooltip>
   );

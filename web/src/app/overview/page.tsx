@@ -1,2 +1,6 @@
-import { OverviewPage } from "@/components/overview/overview-page";
-export default function Page(){return <OverviewPage/>;}
+import { Redirect } from "@/components/redirect";
+
+// The overview repeated the six-building study's own page.
+export default function Overview() {
+  return <Redirect to="/district/" label="the six-building district" />;
+}

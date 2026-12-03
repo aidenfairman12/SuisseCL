@@ -1,11 +1,6 @@
-import { PageHeader } from "@/components/page-shell";
-import { GlossaryPage } from "@/components/glossary-page";
+import { Redirect } from "@/components/redirect";
 
+// The glossary is a tab of the audit now.
 export default function Glossary() {
-  return (
-    <>
-      <PageHeader title="Glossary" page="glossary" />
-      <GlossaryPage />
-    </>
-  );
+  return <Redirect to="/audit/?tab=glossary" label="the audit's glossary" />;
 }

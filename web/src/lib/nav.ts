@@ -19,10 +19,6 @@ export const DETAILS: { parent: NavItem; items: NavItem[] }[] = [
     { href: "/houses/", label: "Houses", hint: "what cooling adds per building and what reaches the grid" },
     { href: "/explorer/", label: "Explorer", hint: "pick a climate, a cooling level and a controller" },
   ] },
-  { parent: MAIN[2], items: [
-    { href: "/model/", label: "Model", hint: "heat pumps, tanks, solar, battery and building model" },
-    { href: "/inputs/", label: "Inputs", hint: "weather, price, carbon and demand" },
-  ] },
 ];
 
 /** The page that a detail page belongs to, if any. */
