@@ -57,6 +57,36 @@ def export_price_block(d):
             'note': 'reference case is export 8 Rp/kWh, discount 40 %; EKZ 2026 sheet (SRC-018): minimum 6.00 Rp/kWh for PV under 30 kW (the 6 Rp row), plus up to 3.00 Rp for guarantees of origin (the 9 Rp row); the actual base payment is the BFE quarterly reference market price, not stated in the sheet (A-073)'}
 
 
+def export_price_2026_block():
+    """EKZ's 2026 feed-in payment, quarter by quarter (Phase E, E1; A-074), reference community, net reconstruction. Read from the
+    quarterly sums of swiss/experiments/leg_export_2026.py. Q4 2026 is published on 15 January 2027; until then two stated cases."""
+    from swiss.experiments import leg_export_2026 as e26
+    from swiss.models import feed_in_price as fp
+    a = e26.arrays(pd.read_csv(e26.QCSV), 'net')
+    qq = lambda v: [round(float(np.quantile(v, p)), 2) for p in (0.05, 0.5, 0.95)]
+    rows = []
+    for case, prices in e26.cases().items():
+        if not case.startswith('EKZ 2026'):
+            continue
+        t0 = e26.evaluate(a, prices, 0.0)
+        for disc in (0.4, 0.2, 0.0):
+            r = e26.evaluate(a, prices, disc)
+            rows.append({'case': case, 'quarterly_rp_kwh': [round(100 * p, 2) for p in prices], 'discount_pct': round(disc * 100),
+                         'export_weighted_rp_kwh': qq(r.export_weighted_rp), 'shared_kwh_rp_kwh': qq(r.shared_weighted_rp), 'internal_rp_kwh': qq(r.internal_rp),
+                         'saving_pct_of_net_bill': qq(r.saving_pct), 'share_from_price_spread_pct': qq(100 * t0.gain_chf / r.gain_chf) if disc > 0 else [100.0, 100.0, 100.0],
+                         'pv_home_chf_per_year': qq(r.pv_home_chf), 'pv_home_pct_of_own_net_bill': qq(r.pv_home_pct),
+                         'buyer_chf_per_year': qq(r.buyer_chf), 'buyer_pct_of_own_bill': qq(r.buyer_pct)})
+    share = lambda c: [round(float(np.median(100 * a[c][:, k] / a[c].sum(1))), 1) for k in range(4)]
+    return {'label': 'assumed (prices: published 2026 quarterly prices and a stated Q4 case); exports modeled',
+            'percentiles': '5th, 50th, 95th', 'rows': rows,
+            'reference_market_price_chf_mwh': {f'Q{k}': v for k, v in fp.RMP_PV_2026_CHF_MWH.items()}, 'minimum_rp_kwh': round(100 * fp.MIN_PV_UNDER_30KW, 2),
+            'q4_published': '2027-01-15',
+            'by_quarter_pct_of_year': {'label': 'modeled', 'exports': share('exports_kwh'), 'exchanged': share('x15'), 'imports': share('imports_kwh')},
+            'note': 'EKZ pays the BFE quarterly reference market price for solar, at least 6.00 Rp/kWh for PV under 30 kW (SRC-018, SRC-019, A-074); '
+                    'guarantees of origin not included; Q1 to Q3 2026 published, Q4 shown at the minimum and at the Q1 2026 price; retail tariff unchanged (EKZ 2023); '
+                    'internal price = midpoint of the export-weighted price and 10 Rp/kWh'}
+
+
 def stop_block(sav, disc_only, blk):
     r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
     answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
@@ -173,7 +203,7 @@ def main():
             'bars': [{'name': k, 'median': round(float(v.median()), 1), 'p5': round(float(v.quantile(.05)), 1), 'p95': round(float(v.quantile(.95)), 1)} for k, v in mm.items()],
         },
         'sensitivity_saving_pct_gross_import_cost': {f'discount {int(dc * 100)} %': q(100 * gain(d, dc) / d.baseline_import_cost) for dc in (0.4, 0.2, 0.0)},
-        'sensitivity_export_price': export_price_block(d),
+        'sensitivity_export_price': {**export_price_block(d), 'ekz_2026': export_price_2026_block()},
         'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)',
                                'note': 'kept for the record; the gap to the real-home result is not explained (ISS-058), so it is not used in the headline'},
         'labels': {'measured': 'real household meter readings', 'modeled': 'built by the reconstruction from measured readings and a PV model',

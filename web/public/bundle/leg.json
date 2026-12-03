@@ -1330,7 +1330,372 @@
     ]
    }
   ],
-  "note": "reference case is export 8 Rp/kWh, discount 40 %; EKZ 2026 sheet (SRC-018): minimum 6.00 Rp/kWh for PV under 30 kW (the 6 Rp row), plus up to 3.00 Rp for guarantees of origin (the 9 Rp row); the actual base payment is the BFE quarterly reference market price, not stated in the sheet (A-073)"
+  "note": "reference case is export 8 Rp/kWh, discount 40 %; EKZ 2026 sheet (SRC-018): minimum 6.00 Rp/kWh for PV under 30 kW (the 6 Rp row), plus up to 3.00 Rp for guarantees of origin (the 9 Rp row); the actual base payment is the BFE quarterly reference market price, not stated in the sheet (A-073)",
+  "ekz_2026": {
+   "label": "assumed (prices: published 2026 quarterly prices and a stated Q4 case); exports modeled",
+   "percentiles": "5th, 50th, 95th",
+   "rows": [
+    {
+     "case": "EKZ 2026, Q4 at the 6 Rp minimum",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      6.0
+     ],
+     "discount_pct": 40,
+     "export_weighted_rp_kwh": [
+      7.45,
+      7.5,
+      7.53
+     ],
+     "shared_kwh_rp_kwh": [
+      7.59,
+      7.66,
+      7.71
+     ],
+     "internal_rp_kwh": [
+      8.73,
+      8.75,
+      8.77
+     ],
+     "saving_pct_of_net_bill": [
+      4.25,
+      5.23,
+      6.49
+     ],
+     "share_from_price_spread_pct": [
+      55.86,
+      56.28,
+      56.74
+     ],
+     "pv_home_chf_per_year": [
+      31.67,
+      38.87,
+      47.47
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      3.96,
+      5.86,
+      11.16
+     ],
+     "buyer_chf_per_year": [
+      66.54,
+      84.98,
+      110.84
+     ],
+     "buyer_pct_of_own_bill": [
+      4.3,
+      5.01,
+      5.8
+     ]
+    },
+    {
+     "case": "EKZ 2026, Q4 at the 6 Rp minimum",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      6.0
+     ],
+     "discount_pct": 20,
+     "export_weighted_rp_kwh": [
+      7.45,
+      7.5,
+      7.53
+     ],
+     "shared_kwh_rp_kwh": [
+      7.59,
+      7.66,
+      7.71
+     ],
+     "internal_rp_kwh": [
+      8.73,
+      8.75,
+      8.77
+     ],
+     "saving_pct_of_net_bill": [
+      3.33,
+      4.09,
+      5.06
+     ],
+     "share_from_price_spread_pct": [
+      71.68,
+      72.03,
+      72.4
+     ],
+     "pv_home_chf_per_year": [
+      28.46,
+      34.46,
+      41.36
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      3.5,
+      5.18,
+      9.89
+     ],
+     "buyer_chf_per_year": [
+      48.9,
+      62.46,
+      81.46
+     ],
+     "buyer_pct_of_own_bill": [
+      3.16,
+      3.68,
+      4.26
+     ]
+    },
+    {
+     "case": "EKZ 2026, Q4 at the 6 Rp minimum",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      6.0
+     ],
+     "discount_pct": 0,
+     "export_weighted_rp_kwh": [
+      7.45,
+      7.5,
+      7.53
+     ],
+     "shared_kwh_rp_kwh": [
+      7.59,
+      7.66,
+      7.71
+     ],
+     "internal_rp_kwh": [
+      8.73,
+      8.75,
+      8.77
+     ],
+     "saving_pct_of_net_bill": [
+      2.41,
+      2.94,
+      3.63
+     ],
+     "share_from_price_spread_pct": [
+      100.0,
+      100.0,
+      100.0
+     ],
+     "pv_home_chf_per_year": [
+      25.03,
+      29.8,
+      35.85
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      3.02,
+      4.56,
+      8.59
+     ],
+     "buyer_chf_per_year": [
+      31.26,
+      39.87,
+      52.08
+     ],
+     "buyer_pct_of_own_bill": [
+      2.02,
+      2.34,
+      2.71
+     ]
+    },
+    {
+     "case": "EKZ 2026, Q4 at the Q1 2026 price",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      10.27
+     ],
+     "discount_pct": 40,
+     "export_weighted_rp_kwh": [
+      7.75,
+      7.85,
+      7.94
+     ],
+     "shared_kwh_rp_kwh": [
+      8.13,
+      8.26,
+      8.38
+     ],
+     "internal_rp_kwh": [
+      8.88,
+      8.92,
+      8.97
+     ],
+     "saving_pct_of_net_bill": [
+      3.9,
+      4.77,
+      5.9
+     ],
+     "share_from_price_spread_pct": [
+      50.45,
+      51.53,
+      52.67
+     ],
+     "pv_home_chf_per_year": [
+      23.48,
+      29.57,
+      37.51
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      3.18,
+      4.62,
+      8.86
+     ],
+     "buyer_chf_per_year": [
+      64.39,
+      81.98,
+      107.06
+     ],
+     "buyer_pct_of_own_bill": [
+      4.17,
+      4.83,
+      5.57
+     ]
+    },
+    {
+     "case": "EKZ 2026, Q4 at the Q1 2026 price",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      10.27
+     ],
+     "discount_pct": 20,
+     "export_weighted_rp_kwh": [
+      7.75,
+      7.85,
+      7.94
+     ],
+     "shared_kwh_rp_kwh": [
+      8.13,
+      8.26,
+      8.38
+     ],
+     "internal_rp_kwh": [
+      8.88,
+      8.92,
+      8.97
+     ],
+     "saving_pct_of_net_bill": [
+      2.98,
+      3.61,
+      4.45
+     ],
+     "share_from_price_spread_pct": [
+      67.06,
+      68.01,
+      69.0
+     ],
+     "pv_home_chf_per_year": [
+      20.27,
+      25.06,
+      30.92
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      2.72,
+      3.93,
+      7.54
+     ],
+     "buyer_chf_per_year": [
+      46.75,
+      59.36,
+      77.44
+     ],
+     "buyer_pct_of_own_bill": [
+      3.04,
+      3.5,
+      4.03
+     ]
+    },
+    {
+     "case": "EKZ 2026, Q4 at the Q1 2026 price",
+     "quarterly_rp_kwh": [
+      10.27,
+      6.0,
+      8.54,
+      10.27
+     ],
+     "discount_pct": 0,
+     "export_weighted_rp_kwh": [
+      7.75,
+      7.85,
+      7.94
+     ],
+     "shared_kwh_rp_kwh": [
+      8.13,
+      8.26,
+      8.38
+     ],
+     "internal_rp_kwh": [
+      8.88,
+      8.92,
+      8.97
+     ],
+     "saving_pct_of_net_bill": [
+      2.05,
+      2.46,
+      3.02
+     ],
+     "share_from_price_spread_pct": [
+      100.0,
+      100.0,
+      100.0
+     ],
+     "pv_home_chf_per_year": [
+      16.95,
+      20.57,
+      25.26
+     ],
+     "pv_home_pct_of_own_net_bill": [
+      2.21,
+      3.26,
+      6.18
+     ],
+     "buyer_chf_per_year": [
+      29.11,
+      36.74,
+      48.13
+     ],
+     "buyer_pct_of_own_bill": [
+      1.89,
+      2.17,
+      2.48
+     ]
+    }
+   ],
+   "reference_market_price_chf_mwh": {
+    "Q1": 102.66,
+    "Q2": 38.96,
+    "Q3": 85.4
+   },
+   "minimum_rp_kwh": 6.0,
+   "q4_published": "2027-01-15",
+   "by_quarter_pct_of_year": {
+    "label": "modeled",
+    "exports": [
+     11.3,
+     40.6,
+     39.9,
+     8.2
+    ],
+    "exchanged": [
+     20.1,
+     34.2,
+     31.4,
+     14.1
+    ],
+    "imports": [
+     36.4,
+     17.8,
+     12.5,
+     33.2
+    ]
+   },
+   "note": "EKZ pays the BFE quarterly reference market price for solar, at least 6.00 Rp/kWh for PV under 30 kW (SRC-018, SRC-019, A-074); guarantees of origin not included; Q1 to Q3 2026 published, Q4 shown at the minimum and at the Q1 2026 price; retail tariff unchanged (EKZ 2023); internal price = midpoint of the export-weighted price and 10 Rp/kWh"
+  }
  },
  "phase_b_comparison": {
   "exchange_pct_of_imports": [
