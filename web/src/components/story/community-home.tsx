@@ -2,16 +2,14 @@
 // The home page: the energy-community study with real homes (Phase D). Every number comes from bundle/leg.json, written by
 // swiss/pipeline/export_leg_portfolio.py; nothing is typed by hand. Registry IDs stay off this page (lint: story prose).
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
-import type { EChartsOption } from "echarts";
-import { Chart } from "@/components/charts/echarts";
+import type { ReactNode } from "react";
+import { DayGraphic, PriceChart } from "./community-graphics";
 import { Fold, Table, fmt } from "@/components/phase-b/shared";
 import { useBundle, useBundleFile } from "@/lib/bundle";
 import { PALETTE } from "@/lib/palette";
 import type { LegData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type PriceRow = LegData["sensitivity_export_price"]["rows"][number];
 type Kind = "measured" | "modeled" | "assumed";
 const CLASS: Record<Kind, string> = { measured: "measured", modeled: "modeled", assumed: "assumption" };
 
@@ -90,66 +88,28 @@ function PriceFigure({ d }: { d: LegData | null }) {
   if (!d) return <Placeholder h="h-56" />;
   const at40 = d.sensitivity_export_price.rows.filter((r) => r.discount_pct === 40).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh);
   const ref = at40.find((r) => r.case.startsWith("reference"));
+  const ekzMin = at40.find((r) => r.case.startsWith("EKZ 2026 minimum")), ekzBonus = at40.find((r) => r.case.includes("HKN"));
   if (!ref) return null;
   const h = d.headline;
-  const max = Math.max(...at40.map((r) => r.saving_pct_of_net_bill[1]));
-  const label = (r: PriceRow) => (
-    <>{r.export_rp_kwh} Rp/kWh{caseName(r.case) && <span className={cn("font-normal text-zinc-500", r === ref && "text-zinc-600")}> · {caseName(r.case)}</span>}</>
-  );
   return (
-    <figure className="max-w-3xl space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6">
-      <figcaption className="space-y-1">
-        <div className="font-semibold text-zinc-900">Saving on the community&apos;s electricity bill, by the price paid for exported solar</div>
-        <div className="text-sm text-zinc-500">Median of {fmt(d.homes.communities, 0)} communities of {d.setting.homes} homes, half with solar, with the {ref.discount_pct} % grid-fee discount.</div>
-      </figcaption>
-      <Bars rows={at40.map((r) => ({ label: label(r), value: r.saving_pct_of_net_bill[1], strong: r === ref }))} max={max} unit="%" colour={PALETTE.battery} soft={PALETTE.batterySoft} />
-      <div className="space-y-2 border-t border-zinc-100 pt-3 text-sm leading-relaxed text-zinc-600">
-        <p>
-          At the reference price, {fmt(h.saving_pct_of_net_bill_discount_only.value, 1)} of the {fmt(h.saving_pct_of_net_bill.value, 1)} points come from the new grid-fee discount and {fmt(h.saving_pct_of_net_bill_price_gap_only.value, 1)} from the gap between the retail price and the export price.
-          In money, that is about {fmt(ref.buyer_chf_per_year[1], 0)} CHF a year for a home without solar and {fmt(ref.pv_home_chf_per_year[1], 0)} CHF for a home with solar; the split depends on the price neighbours pay each other.
-        </p>
-        <Tags><Tag kind="assumed">assumed prices</Tag><Tag kind="modeled">modeled exports</Tag><Tag kind="measured">measured imports</Tag></Tags>
-      </div>
-    </figure>
-  );
-}
-
-function DayChart({ d }: { d: LegData }) {
-  const [season, setSeason] = useState<"summer" | "winter">("summer");
-  const c = d.chart_day_profile;
-  const option = useMemo<EChartsOption>(() => {
-    // The profiles are stored on UTC days; summer (June to August) is all UTC+2 and winter (December to February) all UTC+1 in Switzerland.
-    const shift = (season === "summer" ? 2 : 1) * (60 / c.step_minutes);
-    const local = (v: number[]) => [...v.slice(-shift), ...v.slice(0, -shift)];
-    const s = c.seasons[season];
-    const hours = Array.from({ length: s.draw.length }, (_, i) => `${String(Math.floor((i * c.step_minutes) / 60)).padStart(2, "0")}:${String((i * c.step_minutes) % 60).padStart(2, "0")}`);
-    const col: Record<string, string> = { draw: PALETTE.grid, feed: PALETTE.solar, x: PALETTE.battery };
-    return {
-      animation: false, grid: { left: 44, right: 12, top: 44, bottom: 32 },
-      legend: { top: 0, left: 0, itemGap: 14, textStyle: { fontSize: 12 } },
-      tooltip: { trigger: "axis", valueFormatter: (v) => `${fmt(+(v as number), 1)} kW` },
-      xAxis: { type: "category", data: hours, axisLabel: { fontSize: 11, interval: 4 * (60 / c.step_minutes) - 1 } },
-      yAxis: { type: "value", name: "kW", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 } },
-      series: (["draw", "feed", "x"] as const).map((k) => ({
-        type: "line", name: c.series_labels[k][0], showSymbol: false, itemStyle: { color: col[k] },
-        lineStyle: { width: k === "x" ? 2.4 : 1.6 }, areaStyle: k === "x" ? { opacity: 0.25 } : undefined, data: local(s[k]),
-      })),
-    } as EChartsOption;
-  }, [c, season]);
-  return (
-    <figure className="max-w-3xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <figcaption className="font-semibold text-zinc-900">A typical day in one community</figcaption>
-        <div className="flex gap-1" role="group" aria-label="Season">
-          {(["summer", "winter"] as const).map((s) => (
-            <button key={s} type="button" aria-pressed={season === s} onClick={() => setSeason(s)}
-              className={cn("rounded-md border px-2.5 py-1 text-xs capitalize transition-colors hover:bg-zinc-50", season === s && "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800")}>{s}</button>
-          ))}
+    <figure className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6">
+      <figcaption className="max-w-3xl text-lg font-semibold leading-snug text-zinc-900">What moves the saving: the price paid for exported solar</figcaption>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
+        <PriceChart d={d} />
+        <div className="space-y-3 text-[15px] leading-relaxed text-zinc-600 lg:pt-8">
+          <p>
+            Each line is the median of {fmt(d.homes.communities, 0)} communities of {d.setting.homes} homes, half with solar.
+            {ekzMin && ekzBonus && <> The vertical lines mark EKZ&apos;s 2026 minimum for small installations ({ekzMin.export_rp_kwh} Rp/kWh) and that minimum plus the full origin bonus ({ekzBonus.export_rp_kwh} Rp/kWh).</>}
+          </p>
+          <p>
+            At the reference price of {ref.export_rp_kwh} Rp/kWh, {fmt(h.saving_pct_of_net_bill_discount_only.value, 1)} of the {fmt(h.saving_pct_of_net_bill.value, 1)} points come from the new grid-fee discount and {fmt(h.saving_pct_of_net_bill_price_gap_only.value, 1)} from the gap between the retail price and the export price.
+          </p>
+          <p>
+            In money, that is about {fmt(ref.buyer_chf_per_year[1], 0)} CHF a year for a home without solar and {fmt(ref.pv_home_chf_per_year[1], 0)} CHF for a home with solar; the split depends on the price neighbours pay each other.
+          </p>
+          <Tags><Tag kind="assumed">assumed prices</Tag><Tag kind="modeled">modeled exports</Tag><Tag kind="measured">measured imports</Tag></Tags>
         </div>
       </div>
-      <Chart option={option} height={300} />
-      <Small>Average over {fmt(c.n_draws, 0)} communities and every day of the {season === "summer" ? "summer (June to August)" : "winter (December to February)"}, in Swiss local time. The shaded area is the solar neighbours use.</Small>
-      <Tags><Tag kind="measured">{c.series_labels.draw[0].toLowerCase()}</Tag><Tag kind="modeled">{c.series_labels.feed[0].toLowerCase()}</Tag><Tag kind="modeled">{c.series_labels.x[0].toLowerCase()}</Tag></Tags>
     </figure>
   );
 }
@@ -171,7 +131,6 @@ function WhereItGoes({ d }: { d: LegData | null }) {
           <Tags><Tag kind="modeled">modeled</Tag></Tags>
         </figcaption>
       </figure>
-      <DayChart d={d} />
     </section>
   );
 }
@@ -291,7 +250,12 @@ export function CommunityHome() {
     <article className="space-y-16 pb-8">
       <div className="space-y-8">
         <Hero d={d} />
-        {error ? <p className="text-sm text-destructive">Could not load the results: {error}</p> : <PriceFigure d={d} />}
+        {error ? <p className="text-sm text-destructive">Could not load the results: {error}</p> : (
+          <>
+            {d ? <DayGraphic d={d} /> : <Placeholder h="h-96" />}
+            <PriceFigure d={d} />
+          </>
+        )}
       </div>
       <WhereItGoes d={d} />
       <Control d={d} />
