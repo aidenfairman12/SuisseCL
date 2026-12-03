@@ -285,14 +285,16 @@ type Row = LegData["sensitivity_export_price"]["rows"][number];
 /** Saving against the export price, with and without the grid-fee discount; the band is the middle 90 % of communities. */
 export function PriceChart({ d }: { d: LegData }) {
   const [ref, w] = useWidth<HTMLDivElement>();
-  const by = (disc: number) => d.sensitivity_export_price.rows.filter((r) => r.discount_pct === disc).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh);
-  const discounts = [...new Set(d.sensitivity_export_price.rows.map((r) => r.discount_pct))].sort((a, b) => b - a);
+  // the headline basis (EKZ's 2026 tariff, D-068) when the data has it, else the earlier 2023-tariff block
+  const blk = d.sensitivity_export_price_2026_tariff ?? d.sensitivity_export_price;
+  const by = (disc: number) => blk.rows.filter((r) => r.discount_pct === disc).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh);
+  const discounts = [...new Set(blk.rows.map((r) => r.discount_pct))].sort((a, b) => b - a);
   const withD = by(discounts[0]), without = by(0);
   const ref8 = withD.find((r) => r.case.startsWith("reference"));
   const ekzMin = withD.find((r) => r.case.startsWith("EKZ 2026 minimum"));
   const ekzBonus = withD.find((r) => r.case.includes("HKN"));
   // EKZ's 2026 payment, averaged over the year's exports: a strip from the lowest to the highest case for the unpublished last quarter.
-  const w26 = (d.sensitivity_export_price.ekz_2026?.rows ?? []).filter((r) => r.discount_pct === discounts[0]).map((r) => r.export_weighted_rp_kwh[1]);
+  const w26 = (blk.ekz_2026?.rows ?? []).filter((r) => r.discount_pct === discounts[0]).map((r) => r.export_weighted_rp_kwh[1]);
   const strip = w26.length ? [Math.min(...w26), Math.max(...w26)] : null;
   const x0 = withD[0].export_rp_kwh, x1 = withD[withD.length - 1].export_rp_kwh;
   const yMax = Math.ceil(Math.max(...withD.map((r) => r.saving_pct_of_net_bill[2])) / 2) * 2;

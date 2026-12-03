@@ -34,7 +34,7 @@ CAPACITIES = (25.0, 50.0, 100.0, 200.0)
 ETA_RT, C_RATE = 0.9, 0.5
 YEARS, RATE = 15, 0.03
 ANNUITY = RATE / (1 - (1 + RATE) ** -YEARS)
-SUMS = ['charged_q1', 'charged_q2', 'charged_q3', 'charged_q4', 'discharged', 'discharged_e', 'discharged_n', 'charged_n', 'soc_end']
+SUMS = ['charged_q1', 'charged_q2', 'charged_q3', 'charged_q4', 'discharged_q1', 'discharged_q2', 'discharged_q3', 'discharged_q4', 'discharged', 'discharged_e', 'discharged_n', 'charged_n', 'soc_end']
 
 
 def price_cases():
@@ -68,6 +68,7 @@ def simulate():
             for j, cap in enumerate(CAPACITIES):
                 r = {'station': st, 'draw': k, 'method': method, 'capacity_kwh': cap, 'imports_kwh': D[:, i].sum(), 'exports_kwh': F[:, i].sum()}
                 r.update({f'charged_q{qq + 1}': s['charged_q'][i, j, qq] for qq in range(4)})
+                r.update({f'discharged_q{qq + 1}': s['discharged_q'][i, j, qq] for qq in range(4)})
                 r.update({c: s[c][i, j] for c in ('discharged', 'discharged_e', 'discharged_n', 'charged_n', 'soc_end')})
                 rows.append(r)
     return pd.DataFrame(rows)
@@ -76,6 +77,22 @@ def simulate():
 def battery_arrays(bdf, method, cap):
     d = bdf[(bdf.method == method) & (bdf.capacity_kwh == cap)].sort_values(['station', 'draw'])
     return {c: d[c].to_numpy('float64') for c in SUMS}, np.stack([d[f'charged_q{k}'].to_numpy('float64') for k in (1, 2, 3, 4)], 1)
+
+
+def evaluate_2026(a, b, chq, cap, prices, disc):
+    """The same at EKZ's 2026 prices (D-068): energy by quarter and grid 400ST for what the battery delivers, export price by quarter for what it charges."""
+    from swiss.experiments import leg_tariff_2026 as lt
+    from swiss.models import retail_tariff_2026 as rt
+    e, n, p = np.asarray(rt.energy_by_quarter()), rt.GRID_2026['400ST'], np.asarray(prices, dtype='float64')
+    dq = np.stack([b[f'discharged_q{k}'] for k in (1, 2, 3, 4)], 1)
+    base = lt.evaluate(a, p, e, n, disc)
+    bill = ((e + n) * a['imports_kwh'] - p * a['exports_kwh']).sum(1)
+    value = (dq * (e + disc * n)).sum(1) - (chq * p).sum(1)
+    imports = a['imports_kwh'].sum(1)
+    return pd.DataFrame({'value_chf': value, 'added_points': 100 * value / bill, 'saving_pct': base.saving_pct + 100 * value / bill,
+                         'base_saving_pct': base.saving_pct, 'discharged_kwh': b['discharged'], 'cycles': b['discharged'] / cap,
+                         'covered_pct': 100 * (a['x15'].sum(1) + b['discharged']) / imports, 'base_covered_pct': 100 * a['x15'].sum(1) / imports,
+                         'breakeven_chf_per_kwh': value / (cap * ANNUITY)})
 
 
 def evaluate(a, b, chq, cap, prices, disc, loss_fee=False):
@@ -107,6 +124,7 @@ def check(bdf):
             assert (chq.sum(1) <= surplus + 1e-4).all()
             assert np.allclose(np.sqrt(ETA_RT) * chq.sum(1) - b['discharged'] / np.sqrt(ETA_RT), b['soc_end'], atol=1e-4)
             assert (b['soc_end'] <= cap + 1e-9).all()
+            assert np.allclose(sum(b[f'discharged_q{k}'] for k in (1, 2, 3, 4)), b['discharged'], atol=1e-4)
 
 
 def q3(v, d=2):
@@ -124,6 +142,15 @@ def report(bdf, seconds):
          'Draws measured, exports modeled (M-008), battery and prices assumed, communities constructed. Median [5th, 95th percentile] across communities. '
          f'Break-even: battery price per kWh of usable capacity that the yearly value pays back over {YEARS} years at {RATE * 100:.0f} % (annuity factor {ANNUITY:.4f}), '
          f'no running costs, replacement or degradation. Runtime {seconds:.0f} s.', '']
+    a = e26.arrays(qdf, 'net')
+    L += ['## At EKZ\'s 2026 prices (headline basis since D-068), discount 40 %, net reconstruction', '',
+          '| Battery, kWh | Q4 2026 payment | Value, CHF a year | Added saving, points | Saving with battery, % | Break-even, CHF per kWh |', '|---|---|---|---|---|---|']
+    for cap in CAPACITIES:
+        b, chq = battery_arrays(bdf, 'net', cap)
+        for k, lab in (('EKZ 2026, Q4 at the minimum', 'at the minimum'), ('EKZ 2026, Q4 at the Q1 2026 price', 'at the Q1 2026 price')):
+            r = evaluate_2026(a, b, chq, cap, pc[k], 0.4)
+            L.append(f'| {cap:.0f} | {lab} | {q3(r.value_chf, 0)} | {q3(r.added_points)} | {q3(r.saving_pct)} | {q3(r.breakeven_chf_per_kwh, 0)} |')
+    L.append('')
     for method in ('net', 'shape'):
         a = e26.arrays(qdf, method)
         base = e26.evaluate(a, ref, 0.4)

@@ -21,6 +21,9 @@ import pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
 from swiss.experiments.leg_value import tariff, T  # noqa: E402
+from swiss.experiments.leg_export_2026 import cases as e26cases  # noqa: E402
+from swiss.models import feed_in_price as fp  # noqa: E402
+from swiss.models import retail_tariff_2026 as rt  # noqa: E402
 
 RES = os.path.join(ROOT, 'swiss', 'experiments', 'leg_results')
 OUT = os.path.join(RES, 'leg_bootstrap.csv')
@@ -44,6 +47,12 @@ class Homes:
         self.X = {'net': z['exports_net'].reshape(n, T).astype('float32'), 'shape': z['exports_shape'].reshape(n, T).astype('float32')}
         e, nn = tariff()
         self.e, self.n = e.astype('float64'), nn.astype('float64')
+        # EKZ's 2026 prices per step (D-068, A-074, A-076): energy by quarter, grid 400ST, export payment by quarter for the two Q4 cases
+        q = fp.quarter_of_step() - 1
+        self.e26 = np.asarray(rt.energy_by_quarter())[q]
+        self.n26 = rt.GRID_2026['400ST']
+        c = e26cases()
+        self.p26 = {'q4min': np.asarray(c['EKZ 2026, Q4 at the 6 Rp minimum'])[q], 'q4q1': np.asarray(c['EKZ 2026, Q4 at the Q1 2026 price'])[q]}
 
 
 def pools():
@@ -71,6 +80,10 @@ def evaluate(homes, m_all, m_pv):
         gain = Xt @ homes.e + DISC * (Xt @ homes.n) - P_EXP * Xt.sum(1)
         bill = D @ (homes.e + homes.n) - P_EXP * F.sum(1)
         out[method] = {'saving_pct': 100 * gain / bill, 'exchange_pct': 100 * Xt.sum(1) / D.sum(1)}
+        for k, p in homes.p26.items():                      # EKZ's 2026 prices, 40 % discount (D-068)
+            g26 = Xt @ (homes.e26 + DISC * homes.n26 - p)
+            b26 = D @ (homes.e26 + homes.n26) - F @ p
+            out[method][f'saving_2026_{k}_pct'] = 100 * g26 / b26
     return out
 
 
@@ -111,6 +124,11 @@ def check(homes):
         g = d.buyer_ce + d.pv_ce + DISC * (d.buyer_cn + d.pv_cn) - 0.09 * (d.buyer_cons_kwh + d.pv_cons_kwh) + d.pv_sold_kwh * (0.09 - P_EXP)
         assert np.allclose(res[method]['saving_pct'], 100 * g / d.baseline_bill, rtol=1e-5), method
         assert np.allclose(res[method]['exchange_pct'], 100 * d.x15 / d.imports_kwh, rtol=1e-5), method
+        from swiss.experiments import leg_export_2026 as e26m, leg_tariff_2026 as ltm
+        a = e26m.arrays(pd.read_csv(e26m.QCSV), method)            # communities in (station, draw) order, as keys
+        for k, p in (('q4min', 'EKZ 2026, Q4 at the 6 Rp minimum'), ('q4q1', 'EKZ 2026, Q4 at the Q1 2026 price')):
+            ref = ltm.evaluate(a, e26cases()[p], rt.energy_by_quarter(), rt.GRID_2026['400ST'], DISC).saving_pct.to_numpy()
+            assert np.allclose(res[method][f'saving_2026_{k}_pct'], ref, rtol=1e-5), (method, k)
     return res, np.array([k[0] for k in keys])
 
 
@@ -121,7 +139,9 @@ def rows_of(res, station, rep, variant):
             sel = np.ones(len(station), bool) if st == 'all' else station == st
             out.append({'variant': variant, 'replicate': rep, 'method': method, 'station': st,
                         'median_saving_pct': float(np.median(res[method]['saving_pct'][sel])),
-                        'median_exchange_pct': float(np.median(res[method]['exchange_pct'][sel]))})
+                        'median_exchange_pct': float(np.median(res[method]['exchange_pct'][sel])),
+                        'median_saving_2026_q4min_pct': float(np.median(res[method]['saving_2026_q4min_pct'][sel])),
+                        'median_saving_2026_q4q1_pct': float(np.median(res[method]['saving_2026_q4q1_pct'][sel]))})
     return out
 
 
@@ -130,7 +150,7 @@ def report(df, ref, ref_station, n_rep, n_var, seconds):
     L = ['# E2: how much the result depends on which homes are in the sample', '',
          f'Written by `swiss/experiments/leg_bootstrap.py` (EXP-031). Bootstrap over homes: each replicate resamples each station\'s PV pool and buyer pool '
          f'with replacement and redraws the reference communities (30 homes, half with PV, {N_DRAWS} per station). {n_rep} replicates; {n_var} for each one-pool variant; '
-         f'seed {SEED}; {seconds / 60:.0f} minutes on 2 CPU cores. Export price 8 Rp/kWh and 40 % discount held fixed (A-015), so the interval covers the sample of homes, '
+         f'seed {SEED}; {seconds / 60:.0f} minutes on 2 CPU cores. Prices held fixed (8 Rp/kWh and the 2023 tariff, A-015; and EKZ\'s 2026 prices, D-068) with a 40 % discount, so the interval covers the sample of homes, '
          'not the assumptions. Draws measured, exports modeled (M-008), communities constructed.', '',
          '## Reference result and its interval', '',
          '| Reconstruction | Stations | Median saving, % of net bill | 90 % interval of the median | Median exchange, % of imports | 90 % interval of the median |',
@@ -148,6 +168,14 @@ def report(df, ref, ref_station, n_rep, n_var, seconds):
     for v in VARIANTS:
         x = df[(df.variant == v) & (df.method == 'net') & (df.station == 'all')]
         L.append(f'| {names[v]} | {x.replicate.nunique()} | {f(x.median_saving_pct)} | {np.quantile(x.median_saving_pct, .95) - np.quantile(x.median_saving_pct, .05):.2f} | {f(x.median_exchange_pct)} |')
+    L += ['', '## At EKZ\'s 2026 prices (headline basis since D-068; 2026 tariff 400ST and 2026 feed-in payment, 40 % discount)', '',
+          '| Reconstruction | Stations | Q4 2026 payment | Median saving, % of net bill | 90 % interval of the median |', '|---|---|---|---|---|']
+    for method in ('net', 'shape'):
+        for st in ('all',) + STATIONS:
+            sel = np.ones(len(ref_station), bool) if st == 'all' else ref_station == st
+            x = b[(b.method == method) & (b.station == st)]
+            for k, lab in (('q4min', 'at the minimum'), ('q4q1', 'at the Q1 2026 price')):
+                L.append(f'| {method} | {"both" if st == "all" else st} | {lab} | {np.median(ref[method][f"saving_2026_{k}_pct"][sel]):.2f} | {f(x[f"median_saving_2026_{k}_pct"])} |')
     L += ['', 'Pools (D2): 8jB 46 PV homes and 331 buyers, Hg 49 PV homes and 167 buyers.']
     with open(REPORT, 'w') as fh:
         fh.write('\n'.join(L) + '\n')

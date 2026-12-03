@@ -24,9 +24,11 @@ def test_resampled_pool_can_repeat_a_home_and_the_matrix_counts_it():
 def test_evaluate_matches_the_d4_formula_on_a_toy_community():
     T = 8
     homes = SimpleNamespace(I=np.array([[1.0] * T, [2.0] * T], 'float32'), X={'net': np.array([[3.0] * T, [0.0] * T], 'float32')},
-                            e=np.full(T, 0.1), n=np.full(T, 0.05))
+                            e=np.full(T, 0.1), n=np.full(T, 0.05), e26=np.full(T, 0.12), n26=0.08, p26={'case': np.full(T, 0.07)})
     res = bs.evaluate(homes, np.array([[1.0, 1.0]], 'float32'), np.array([[1.0, 0.0]], 'float32'))['net']
     D, F = 3.0 * T, 3.0 * T                                   # exchange = min(3, 3) every interval
     gain = D * 0.1 + bs.DISC * D * 0.05 - bs.P_EXP * D
     assert np.isclose(res['saving_pct'][0], 100 * gain / (D * 0.15 - bs.P_EXP * F))
     assert np.isclose(res['exchange_pct'][0], 100.0)
+    g26 = D * (0.12 + bs.DISC * 0.08 - 0.07)                      # EKZ 2026 prices path (D-068)
+    assert np.isclose(res['saving_2026_case_pct'][0], 100 * g26 / (D * 0.20 - 0.07 * F))

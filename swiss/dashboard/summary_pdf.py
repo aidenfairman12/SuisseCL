@@ -54,14 +54,15 @@ def numbers():
     """The numbers of both studies, derived from the bundle as on the site."""
     leg, cool, scen, hp = load('leg'), load('cooling'), load('scenarios'), load('heat_peaks')
     h = leg['headline']
-    sp = leg['sensitivity_export_price']
+    sp = leg['sensitivity_export_price_2026_tariff']             # the headline basis since D-068: EKZ's 2026 tariff
     at40 = sorted([r for r in sp['rows'] if r['discount_pct'] == 40], key=lambda r: r['export_rp_kwh'])
     e26 = [r for r in sp['ekz_2026']['rows'] if r['discount_pct'] == 40]
-    u = next(r for r in leg['uncertainty_homes']['rows'] if r['reconstruction'] == 'net' and r['station'] == 'all')
-    st = sorted([r['saving_pct_of_net_bill'] for r in leg['uncertainty_homes']['rows'] if r['reconstruction'] == 'net' and r['station'] != 'all'], reverse=True)
+    u26 = [r for r in leg['uncertainty_homes']['rows_2026'] if r['station'] == 'all']
+    stations = sorted({r['station'] for r in leg['uncertainty_homes']['rows_2026'] if r['station'] != 'all'})
+    st = sorted([sum(r['saving_pct_of_net_bill'] for r in leg['uncertainty_homes']['rows_2026'] if r['station'] == x) / 2 for x in stations], reverse=True)
     bat = leg['battery']
-    b50 = next(r for r in bat['rows'] if r['capacity_kwh'] == 50)
-    be = [r['breakeven_chf_per_kwh'][1] for r in bat['rows']]
+    b50 = next(r for r in bat['rows_2026'] if r['capacity_kwh'] == 50)
+    be = [v for r in bat['rows_2026'] for v in r['breakeven_chf_per_kwh']]
     ref = bat['installed_price_reference_chf_per_kwh']
     gap = leg['phase_b_gap']
     three = next(r for r in gap['rows'] if r['kind'] == 'composite' and r['members'] > 1)
@@ -78,11 +79,11 @@ def numbers():
         'leg': leg, 'at40': at40,
         'saving': h['saving_pct_of_net_bill']['value'], 'disc_only': h['saving_pct_of_net_bill_discount_only']['value'],
         'gap_only': h['saving_pct_of_net_bill_price_gap_only']['value'], 'exchange': h['exchange_pct_of_imports']['value'],
-        'e26': (min(r['saving_pct_of_net_bill'][1] for r in e26), max(r['saving_pct_of_net_bill'][1] for r in e26)),
+        'e26': tuple(h['saving_pct_of_net_bill_range']), 'h23': h['headline_2023'], 'homes_chf': h['per_home_chf_per_year'],
         'e26_price': (min(r['export_weighted_rp_kwh'][1] for r in e26), max(r['export_weighted_rp_kwh'][1] for r in e26)),
         'a26': [r for r in leg['prices_2026']['rows'] if r['tariff'].startswith('2026 tariff, grid 400ST') and r['export'].startswith('EKZ 2026') and r['discount_pct'] == 40],
         'ref26': next(r for r in leg['prices_2026']['rows'] if r['tariff'] == '2023 tariff' and 'headline' in r['export'] and r['discount_pct'] == 40),
-        'boot': u['saving_interval_90'], 'stations': st, 'replicates': leg['uncertainty_homes']['replicates'],
+        'boot_width': max(r['saving_interval_90'][1] - r['saving_interval_90'][0] for r in u26), 'stations': st, 'replicates': leg['uncertainty_homes']['replicates'],
         'b50': b50, 'b_none': bat['without_battery'], 'bat': bat, 'years': bat['assumptions']['years'], 'rate': bat['assumptions']['interest_rate'], 'be': (min(be), max(be)), 'home_price': ref['home battery 15 kWh, 2025'], 'grid_price': ref['grid battery 50 MWh, 2025'],
         'composite': gap['path_a'][0]['from'], 'three': three['exchange_pct_of_imports'], 'real_hour': gap['path_a'][1]['to'], 'step15': gap['path_a'][2]['from'] - gap['path_a'][2]['to'],
         'control_pts': c['added_by_community_term_pct_points'], 'control_homes': c['homes'], 'control_pv': c['homes_with_assumed_pv'], 'control_base': c['saving_pct_of_bill_own_bill_planner'],
@@ -97,7 +98,7 @@ def numbers():
 
 def chart(n, family):
     """Saving against export price at the 40 % discount (median and middle 90 %), without the discount, and EKZ's 2026 payment as a strip."""
-    sp = n['leg']['sensitivity_export_price']
+    sp = n['leg']['sensitivity_export_price_2026_tariff']
     w = sorted([r for r in sp['rows'] if r['discount_pct'] == 40], key=lambda r: r['export_rp_kwh'])
     wo = sorted([r for r in sp['rows'] if r['discount_pct'] == 0], key=lambda r: r['export_rp_kwh'])
     x = [r['export_rp_kwh'] for r in w]
@@ -138,17 +139,18 @@ def battery_chart(n, family):
     """Battery price per kWh of capacity that pays back over the stated years (medians, by size) against reported installed prices."""
     bat = n['bat']
     refs = [(k, v) for k, v in bat['installed_price_reference_chf_per_kwh'].items() if isinstance(v, (int, float))]
-    rows = [(f"Shared battery, {f1(r['capacity_kwh'], 0)} kWh", r['breakeven_chf_per_kwh'][1], TEAL) for r in bat['rows']]
-    rows += [(('Home battery, installed' if k.startswith('home') else 'Grid-scale battery, 50 MWh'), v, GREY) for k, v in refs]
+    rows = [(f"Shared battery, {f1(r['capacity_kwh'], 0)} kWh", r['breakeven_chf_per_kwh'], TEAL) for r in bat['rows_2026']]
+    rows += [(('Home battery, installed' if k.startswith('home') else 'Grid-scale battery, 50 MWh'), [v, v], GREY) for k, v in refs]
     plt.rcParams.update({'font.family': family, 'font.size': 7.2})
     fig, ax = plt.subplots(figsize=(3.6, 1.75), dpi=300)
     ys = list(range(len(rows)))[::-1]
-    ax.barh(ys, [r[1] for r in rows], color=[r[2] for r in rows], height=0.56, lw=0)
+    ax.barh(ys, [r[1][1] for r in rows], color=[r[2] for r in rows], alpha=0.4, height=0.56, lw=0)
+    ax.barh(ys, [r[1][0] for r in rows], color=[r[2] for r in rows], height=0.56, lw=0)
     for y, (lab, v, c) in zip(ys, rows):
-        ax.text(v + 8, y, f'{f1(v, 0)}', va='center', ha='left', fontsize=6.8, color=INK)
+        ax.text(v[1] + 8, y, rng(v[0], v[1]), va='center', ha='left', fontsize=6.8, color=INK)
     ax.set_yticks(ys)
     ax.set_yticklabels([r[0] for r in rows], fontsize=6.8, color=INK)
-    ax.set_xlim(0, max(r[1] for r in rows) * 1.12)
+    ax.set_xlim(0, max(r[1][1] for r in rows) * 1.12)
     ax.xaxis.set_visible(False)
     for sp in ('top', 'right', 'bottom'):
         ax.spines[sp].set_visible(False)
@@ -200,19 +202,19 @@ def build(font_dir):
         P('Since January 2026, neighbours in Switzerland can form a local electricity community (LEG): solar fed into the grid by one home and drawn by another '
           'in the same quarter-hour is billed as shared, with 40 % off the grid-use fee. I asked what that is worth to homes heated by heat pumps, using real household meter data.'),
         P('The answer', 'h2'),
-        P(f'About {pct(sav, 0)} of the community’s electricity bill at EKZ’s 2023 tariff, and '
-          f'{f1(min(r["saving_pct_of_net_bill"][1] for r in n["a26"]))} to {pct(max(r["saving_pct_of_net_bill"][1] for r in n["a26"]))} at its 2026 prices: about the same in francs, of a larger bill. '
+        P(f'About {pct(sav, 0)} of the community’s electricity bill at EKZ’s 2026 prices ({f1(n["e26"][0])} to {pct(n["e26"][1])}, depending on the last quarter’s export price); '
+          f'at the 2023 tariff it was about {pct(n["h23"]["saving_pct_of_net_bill"]["value"], 0)}, about the same in francs of a smaller bill. '
           f'Neighbours’ solar covers {pct(n["exchange"])} of what the community draws from the grid.', 'lead'),
     ]
     cap = P(f'Saving in % of the community’s net bill against the price paid for exported solar: median of {f1(n["leg"]["homes"]["communities"], 0)} communities of {n["leg"]["setting"]["homes"]} homes, half with solar, and its middle 90 %. '
-            f'Imports at EKZ’s 2023 tariff. Grey strip: EKZ’s 2026 payment, {f1(n["e26_price"][0])} to {f1(n["e26_price"][1])} Rp/kWh averaged over the year’s exports.', 'cap')
+            f'Imports at EKZ’s 2026 tariff. Grey strip: EKZ’s 2026 payment, {f1(n["e26_price"][0])} to {f1(n["e26_price"][1])} Rp/kWh averaged over the year’s exports.', 'cap')
     img = Image(chart(n, F['mpl']), width=85 * mm, height=85 * mm * 2.05 / 3.35)
     g26 = [r['gain_chf_per_year'][1] for r in n['a26']]
     b26 = min(r['net_bill_chf_per_year'][1] for r in n['a26'])
     side = [
-        P(f'{b("At 2026 prices")} the community saves {rng(min(g26), max(g26))}{NB}CHF a year against {f1(n["ref26"]["gain_chf_per_year"][1], 0)}{NB}CHF, '
-          f'but its bill is about {f1(100 * (b26 / n["ref26"]["net_bill_chf_per_year"][1] - 1), 0)}{NB}% higher: heat-pump homes draw most in winter, when the 2026 energy price is highest.'),
-        P(f'{b(pct(n["disc_only"]))} of the {pct(sav)} comes from the new grid-fee discount; the other {pct(n["gap_only"])} from the gap between the retail price and the export price.'),
+        P(f'{b(pct(n["disc_only"]))} of the {pct(sav)} comes from the new grid-fee discount; the other {pct(n["gap_only"])} from the gap between the retail price and the export price. '
+          f'In francs: {rng(min(g26), max(g26))}{NB}CHF a year for the community, about the same as at the 2023 tariff ({f1(n["ref26"]["gain_chf_per_year"][1], 0)}{NB}CHF), '
+          f'of a bill about {f1(100 * (b26 / n["ref26"]["net_bill_chf_per_year"][1] - 1), 0)}{NB}% larger: heat-pump homes draw most in winter, when the 2026 energy price is highest.'),
         P(f'{b("The export price moves it most:")} {pct(lo40["saving_pct_of_net_bill"][1])} at {lo40["export_rp_kwh"]} Rp/kWh, {pct(hi40["saving_pct_of_net_bill"][1])} at {hi40["export_rp_kwh"]} Rp/kWh.'),
         P(f'{b("Most of the solar comes at the wrong time:")} '
           f'{pct(n["leg"]["chart_mismatch"]["bars"][0]["median"], 0)} of what is fed in is used by neighbours within the quarter-hour; the rest arrives mostly at the wrong time of day.'),
@@ -222,7 +224,7 @@ def build(font_dir):
     story += [Spacer(1, 3), t]
     bimg = Image(battery_chart(n, F['mpl']), width=92 * mm, height=92 * mm * 1.75 / 3.6)
     bcap = P(f'Battery price per kWh of capacity at which the yearly saving pays a shared battery back over {n["years"]} years at {f1(n["rate"] * 100, 0)}{NB}% interest, '
-             f'without running costs (median of {f1(n["leg"]["homes"]["communities"], 0)} communities, export price {next(r for r in n["at40"] if r["case"].startswith("reference"))["export_rp_kwh"]}{NB}Rp/kWh), '
+             f'without running costs (median of {f1(n["leg"]["homes"]["communities"], 0)} communities at EKZ’s 2026 prices; pale: the range over the two cases for the last quarter’s export price), '
              'against prices for 2025 reported by Swissolar (grey, CHF/kWh).', 'cap')
     battery_table = Table([[bimg, bcap]], colWidths=[96 * mm, None])
     battery_table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0)]))
@@ -235,19 +237,19 @@ def build(font_dir):
         B(f'{b("Rules and prices:")} the sharing rule of the electricity ordinance (smaller of community feed-in and draw in each quarter-hour), EKZ’s household tariffs of 2023 and 2026, '
           'and EKZ’s 2026 feed-in payment built from the federal quarterly reference market prices.'),
         P('How far to trust it', 'h2'),
-        B(f'Resampling the homes {f1(n["replicates"], 0)} times moves the median saving between {pct(n["boot"][0])} and {pct(n["boot"][1])} (nine runs out of ten); '
+        B(f'Resampling the homes {f1(n["replicates"], 0)} times keeps the median saving within a band {f1(n["boot_width"])} points wide in nine runs out of ten; '
           f'the two weather-station areas give {pct(n["stations"][0])} and {pct(n["stations"][1])}.'),
-        B('The communities are constructed, not real streets; the exports are modeled; the tariff and the price neighbours pay each other are assumptions. Nobody changes their habits.'),
+        B('The communities are constructed, not real streets; the exports are modeled; the metered year 2023 is priced as if it happened in 2026; the price neighbours pay each other and the last quarter’s export price are assumed. Nobody changes their habits.'),
         PageBreak(),
         P('What else I tested', 'h2'),
         B(f'{b("A shared battery")} that charges only from the community’s own surplus: {f1(n["b50"]["capacity_kwh"], 0)}{NB}kWh raises the covered share of the draw from '
-          f'{pct(n["b_none"]["covered_pct_of_draw"][1])} to {pct(n["b50"]["covered_pct_of_draw"][1])} and the saving to {pct(n["b50"]["saving_pct_of_net_bill"][1])}, '
-          f'about {f1(n["b50"]["value_chf_per_year"][1], 0)}{NB}CHF a year for the community. It pays back over {n["years"]} years only at {rng(*n["be"])}{NB}CHF per kWh of capacity; '
+          f'{pct(n["b_none"]["covered_pct_of_draw"][1])} to {pct(n["b50"]["covered_pct_of_draw"][1])} and, at 2026 prices, the saving to {f1(n["b50"]["saving_pct_of_net_bill"][0])} to {pct(n["b50"]["saving_pct_of_net_bill"][1])}, '
+          f'about {rng(*n["b50"]["value_chf_per_year"])}{NB}CHF a year for the community. It pays back over {n["years"]} years only at {rng(*n["be"])}{NB}CHF per kWh of capacity; '
           f'Swissolar reports {f1(n["home_price"], 0)}{NB}CHF/kWh for installed home batteries and {f1(n["grid_price"], 0)}{NB}CHF/kWh for a 50{NB}MWh grid battery.'),
         Spacer(1, 2),
         battery_table,
         Spacer(1, 4),
-        B(f'{b("Smart heat-pump control:")} steering the heat pumps toward the neighbours’ solar adds only {f1(n["control_pts"])} points to the {pct(n["control_base"])} '
+        B(f'{b("Smart heat-pump control")} (tested at the 2023 tariff): steering the heat pumps toward the neighbours’ solar adds only {f1(n["control_pts"])} points to the {pct(n["control_base"])} '
           f'that following the tariff already saves, and every price-following planner raises the community’s highest 15-minute import, by {n["peak_up"]}{NB}% '
           f'or by {n["peak_up_pen"]}{NB}% with a peak penalty. (Tested on {n["control_homes"]} homes with separate heat-pump meters, with solar assumed on {n["control_pv"]}.)'),
         B(f'{b("Why an earlier six-building model shared much less")} ({pct(n["composite"])} of its imports): it had solar on every building, so all exported at the same hours. '

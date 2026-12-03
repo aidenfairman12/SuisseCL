@@ -43,6 +43,7 @@ def test_sums_match_full_series():
     assert np.allclose(s['charged_q'].sum(2), ch.sum(0))
     assert np.allclose(s['charged_q'][:, :, 1], ch[q == 2].sum(0))
     assert np.allclose(s['discharged'], dis.sum(0))
+    assert np.allclose(s['discharged_q'].sum(2), dis.sum(0)) and np.allclose(s['discharged_q'][:, :, 3], dis[q == 4].sum(0))
     assert np.allclose(s['discharged_e'], (dis * e[:, None, None]).sum(0))
     assert np.allclose(s['discharged_n'], (dis * n[:, None, None]).sum(0))
     assert np.allclose(s['charged_n'], (ch * n[:, None, None]).sum(0))

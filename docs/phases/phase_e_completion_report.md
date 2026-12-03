@@ -23,15 +23,16 @@
 ## 3. Checks
 
 - Each new script checks itself against the committed Phase D results before reporting: the quarterly sums add up to the D4 annual sums and reproduce the 8 Rp saving (E1); the matrix path reproduces the D4 communities (E2, E3, E4); the composite reproduces the Phase B exchange exactly (E4).
-- New tests: `swiss/tests/test_feed_in_price.py`, `test_leg_battery.py`, `test_leg_bootstrap.py`, `test_leg_gap.py` (15 tests); all 35 LEG tests that run without CityLearn pass.
+- New tests: `swiss/tests/test_feed_in_price.py`, `test_leg_battery.py`, `test_leg_bootstrap.py`, `test_leg_gap.py`, `test_leg_tariff_2026.py` (18 tests); all 38 LEG tests that run without CityLearn pass.
 - Site: eslint and TypeScript clean; desktop and phone screenshots of the home page, scenarios, controllers and cooling pages with no horizontal overflow and no console errors.
 - `swiss/dashboard/lint.py`: the only errors are registry entries without an audit node (A-074, A-075, D-063, D-064, EXP-030 to EXP-033, ISS-061, ISS-062, SRC-019, SRC-020), which the audit-bundle rebuild resolves.
 
 ## 4. Owner decisions and open items
 
-1. **Headline reference (E1 checkpoint): decided, D-065.** The headline keeps 8 Rp/kWh; EKZ's 2026 payment stays a labelled case beside it. The portfolio-walk stop stays as it is.
+1. **Headline reference (E1 checkpoint): decided, D-065, then superseded by D-068 (section 6).** The headline now uses EKZ's 2026 prices.
 2. **E3b (heat-pump control on the real PV homes): decided, D-066.** Not run; D5 stays on metered homes with assumed PV.
-3. **Retail tariff: done, D-067 (section 5).** The all-2026 case now sits beside the headline. Whether the headline itself moves to 2026 prices is open: D-065 kept it at the 2023 tariff and 8 Rp/kWh before this result was known.
+3. **Retail tariff: done, D-067 (section 5), and the headline moved to 2026 prices, D-068 (section 6).**
+5. **Portfolio walk.** Stop 1 of the portfolio walk (a separate repository) still says "About 5 %" and "the export price matters more"; it should follow D-068 once the owner agrees to the change there.
 4. **Audit bundle and push.** Rebuild the audit bundle on a clean committed tree on the owner's machine (`PYTHONPATH=. cl/bin/python -I swiss/dashboard/build_bundle.py`, then `lint.py --check-fresh`), then push `phase-e`. Merging to `main` redeploys the site.
 
 ## 5. Follow-up: EKZ's 2026 prices on both sides of the meter (D-067)
@@ -46,4 +47,8 @@ On the owner's request, what the homes draw is now also priced with EKZ's 2026 h
 | 2026 tariff with the heat-pump grid product 400WP, EKZ 2026 payment | 3.55 to 3.96 | 1,447 to 1,634 | 40,913 to 41,234 |
 
 At 2026 prices the community saves about the same in francs, but its bill is about 28 % higher, because heat-pump homes draw most in winter, when the 2026 energy price is highest; the saving falls to about 4 % of the bill (3.1 to 3.4 % if the surcharges of 3.19 Rp/kWh are counted in the bill). The site's 2026 line, the price figure, the details table, the PDF summary and the README now report the all-2026 case; the headline is unchanged (D-065).
+
+## 6. The headline at EKZ's 2026 prices (D-068)
+
+On the owner's instruction the headline now prices both sides of the meter at EKZ's 2026 prices: about 4 % of the community's net bill, 3.64 to 4.02 % for the two cases of the unpublished Q4 2026 payment (value 3.83 %, their midpoint), 1,627 to 1,815 CHF a year for the community. The grid-fee discount carries 2.14 points and the price gap 1.69. At flat export prices the saving runs from 6.0 % (4 Rp/kWh) to 2.6 % (10 Rp/kWh). The bootstrap over homes was rerun with 2026-price outputs: the 90 % interval of the median is 3.78 to 4.36 % and 3.42 to 3.94 % for the two Q4 cases (width about 0.6 points); the stations give 4.1 and 3.6 %. The battery was rerun with discharge by quarter: at 2026 prices a 50 kWh battery lifts the saving to 4.7 to 5.2 % (483 to 539 CHF a year) and breaks even at 115 to 129 CHF per kWh (89 to 138 across sizes). The 2023-tariff results stay in the data and the reports as the comparison; the D5 control test keeps its 2023 tariff and says so.
 

@@ -303,7 +303,9 @@ export type LegData = {
   setting: { homes: number; pv_share: number; draws_per_station: number; stations: string[]; label: string };
   homes: { total: number; with_pv: number; buyers: number; by_station: Record<string, { pv: number; buyer: number }>; communities: number; label: string; note: string };
   headline: {
-    text: string; verdict_vs_phase_b: string; exchange_pct_of_imports: LegNumber; exchange_pct_of_imports_all_pv: LegNumber; saving_pct_of_net_bill: LegNumber;
+    text: string; basis?: string; saving_pct_of_net_bill_range?: number[]; saving_chf_per_year_range?: number[]; per_home_chf_per_year?: { pv_home: number[]; buyer: number[] };
+    headline_2023?: { saving_pct_of_net_bill: LegNumber; saving_pct_of_net_bill_discount_only: LegNumber; saving_pct_of_net_bill_price_gap_only: LegNumber; share_from_price_spread: LegNumber };
+    verdict_vs_phase_b: string; exchange_pct_of_imports: LegNumber; exchange_pct_of_imports_all_pv: LegNumber; saving_pct_of_net_bill: LegNumber;
     saving_pct_of_net_bill_all_pv: LegNumber; saving_pct_of_net_bill_discount_only: LegNumber; saving_pct_of_net_bill_price_gap_only: LegNumber; share_from_price_spread: LegNumber; reconstruction_range_pct_of_imports: number[];
     control_assumed_pv: {
       label: string; added_by_community_term_pct_points: number; source: string;
@@ -325,16 +327,24 @@ export type LegData = {
       rows: { case: string; quarterly_rp_kwh: number[]; discount_pct: number; export_weighted_rp_kwh: number[]; shared_kwh_rp_kwh: number[]; internal_rp_kwh: number[]; saving_pct_of_net_bill: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[];
     };
   };
+  /** Since D-068: export price x discount at EKZ's 2026 household tariff, with EKZ's 2026 payment as ekz_2026 (the headline). */
+  sensitivity_export_price_2026_tariff?: {
+    label: string; note: string; percentiles: string;
+    rows: { export_rp_kwh: number; case: string; discount_pct: number; internal_rp_kwh: number; saving_pct_of_net_bill: number[]; share_from_price_spread_pct: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[];
+    ekz_2026?: { q4_published: string; rows: { case: string; quarterly_rp_kwh: number[]; discount_pct: number; export_weighted_rp_kwh: number[]; internal_rp_kwh: number[]; saving_pct_of_net_bill: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[] };
+  };
   /** Phase E: 90 % interval of the median saving and exchange across bootstrap replicates over homes. */
   uncertainty_homes?: {
     label: string; note: string; replicates: number; interval_width_points_by_resampled_pool: Record<string, number>;
     rows: { reconstruction: string; station: string; communities: number; saving_pct_of_net_bill: number; saving_interval_90: number[]; exchange_pct_of_imports: number; exchange_interval_90: number[] }[];
+    rows_2026?: { q4: string; station: string; saving_pct_of_net_bill: number; saving_interval_90: number[] }[];
   };
   /** Phase E: a shared community battery; triples are 5th, 50th, 95th percentile. */
   battery?: {
     label: string; note: string;
     without_battery: { saving_pct_of_net_bill: number[]; covered_pct_of_draw: number[] };
     rows: { capacity_kwh: number; delivered_kwh_per_year: number[]; full_cycles_per_year: number[]; covered_pct_of_draw: number[]; value_chf_per_year: number[]; added_points: number[]; saving_pct_of_net_bill: number[]; breakeven_chf_per_kwh: number[] }[];
+    rows_2026?: { capacity_kwh: number; covered_pct_of_draw: number[]; value_chf_per_year: number[]; added_points: number[]; saving_pct_of_net_bill: number[]; without_battery_pct_of_net_bill: number[]; breakeven_chf_per_kwh: number[] }[];
     breakeven_median_by_export_price: Record<string, number>[];
     assumptions: { power_per_hour_share_of_capacity: number; round_trip_efficiency: number; years: number; interest_rate: number; annuity_factor: number };
     installed_price_reference_chf_per_kwh: Record<string, number | string>;

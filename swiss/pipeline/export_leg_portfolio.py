@@ -103,13 +103,27 @@ def uncertainty_block(df):
             rows.append({'reconstruction': method, 'station': st, 'communities': len(r),
                          'saving_pct_of_net_bill': round(float(r.saving.median()), 2), 'saving_interval_90': iv(x.median_saving_pct),
                          'exchange_pct_of_imports': round(float(r.exchange.median()), 2), 'exchange_interval_90': iv(x.median_exchange_pct)})
+    # the same at EKZ's 2026 prices (headline basis since D-068), for both Q4 cases
+    from swiss.experiments import leg_export_2026 as e26
+    from swiss.experiments import leg_tariff_2026 as lt
+    from swiss.models import retail_tariff_2026 as rt
+    qdf = pd.read_csv(e26.QCSV)
+    a = e26.arrays(qdf, 'net')
+    stn = qdf[qdf.method == 'net'].sort_values(['station', 'draw', 'quarter']).station.to_numpy()[::4]
+    rows_2026 = []
+    for k, name in Q4_CASES:
+        sav = lt.evaluate(a, e26.cases()[name], rt.energy_by_quarter(), rt.GRID_2026['400ST'], DISC).saving_pct.to_numpy()
+        for st in ('all', '8jB', 'Hg'):
+            sel = np.ones(len(stn), bool) if st == 'all' else stn == st
+            x = b[(b.variant == 'both') & (b.method == 'net') & (b.station == st)]
+            rows_2026.append({'q4': name, 'station': st, 'saving_pct_of_net_bill': round(float(np.median(sav[sel])), 2), 'saving_interval_90': iv(x[f'median_saving_2026_{k}_pct'])})
     width = lambda v: round(float(np.quantile(v, 0.95) - np.quantile(v, 0.05)), 2)
     parts = {v: width(b[(b.variant == v) & (b.method == 'net') & (b.station == 'all')].median_saving_pct) for v in ('both', 'pv', 'buyers')}
-    return {'label': 'modeled (exports) and measured (draws); interval from resampling the homes', 'rows': rows,
+    return {'label': 'modeled (exports) and measured (draws); interval from resampling the homes', 'rows': rows, 'rows_2026': rows_2026,
             'replicates': int(b[b.variant == 'both'].replicate.nunique()),
             'interval_width_points_by_resampled_pool': {'pv homes and buyers': parts['both'], 'pv homes only': parts['pv'], 'buyers only': parts['buyers']},
             'note': 'bootstrap over homes: each replicate resamples each station\'s PV pool and buyer pool with replacement and redraws the 400 reference '
-                    'communities; interval = 5th to 95th percentile of the replicate medians; 8 Rp/kWh export price and 40 % discount fixed'}
+                    'communities; interval = 5th to 95th percentile of the replicate medians; prices fixed: rows at the 2023 tariff and 8 Rp/kWh, rows_2026 at EKZ 2026 prices (D-068); 40 % discount'}
 
 
 def battery_block():
@@ -130,7 +144,16 @@ def battery_block():
                      'saving_pct_of_net_bill': qq(r.saving_pct), 'breakeven_chf_per_kwh': qq(r.breakeven_chf_per_kwh, 0)})
         by_price.append({'capacity_kwh': cap, **{name: round(float(np.median(lbx.evaluate(a, b, chq, cap, p, DISC).breakeven_chf_per_kwh)), 0) for name, p in pc.items()}})
     base = e26.evaluate(a, ref, DISC)
-    return {'label': 'assumed (battery, prices); draws measured, exports modeled', 'percentiles': '5th, 50th, 95th',
+    rows_2026 = []
+    for cap in lbx.CAPACITIES:
+        b, chq = lbx.battery_arrays(bdf, 'net', cap)
+        rs = [lbx.evaluate_2026(a, b, chq, cap, pc[name.replace('EKZ 2026, Q4 at the 6 Rp minimum', 'EKZ 2026, Q4 at the minimum')], DISC) for _, name in Q4_CASES]
+        span = lambda col, d=2: sorted(round(float(np.median(r[col])), d) for r in rs)
+        rows_2026.append({'capacity_kwh': cap, 'covered_pct_of_draw': span('covered_pct', 1), 'value_chf_per_year': span('value_chf', 0),
+                          'added_points': span('added_points'), 'saving_pct_of_net_bill': span('saving_pct'), 'without_battery_pct_of_net_bill': span('base_saving_pct'),
+                          'breakeven_chf_per_kwh': span('breakeven_chf_per_kwh', 0)})
+    return {'label': 'assumed (battery, prices); draws measured, exports modeled', 'percentiles': '5th, 50th, 95th', 'rows_2026': rows_2026,
+            'rows_2026_note': 'EKZ 2026 prices (D-068), 40 % discount; each pair = medians for the two Q4 2026 cases (lower, higher)',
             'without_battery': {'saving_pct_of_net_bill': qq(base.saving_pct), 'covered_pct_of_draw': qq(100 * a['x15'].sum(1) / a['imports_kwh'].sum(1), 1)},
             'rows': rows, 'breakeven_median_by_export_price': by_price,
             'assumptions': {'power_per_hour_share_of_capacity': lbx.C_RATE, 'round_trip_efficiency': lbx.ETA_RT, 'years': lbx.YEARS, 'interest_rate': lbx.RATE,
@@ -207,26 +230,81 @@ def prices_2026_block():
                     'the export price and the energy price; the draws of 2023 priced as if in 2026'}
 
 
+CASES_2026_TARIFF = {0.06: CASES[0.06], 0.08: 'earlier reference export price (A-015)', 0.09: CASES[0.09]}
+Q4_CASES = (('q4min', 'EKZ 2026, Q4 at the 6 Rp minimum'), ('q4q1', 'EKZ 2026, Q4 at the Q1 2026 price'))
+
+
+def basis_2026():
+    """Headline basis since D-068: EKZ's 2026 prices (household tariff with grid 400ST, A-076; 2026 feed-in payment, A-074), reference community,
+    net reconstruction. Two cases for the unpublished Q4 2026 payment; per-community results for each."""
+    from swiss.experiments import leg_export_2026 as e26
+    from swiss.experiments import leg_tariff_2026 as lt
+    from swiss.models import retail_tariff_2026 as rt
+    a = e26.arrays(pd.read_csv(e26.QCSV), 'net')
+    c = e26.cases()
+    e, n = rt.energy_by_quarter(), rt.GRID_2026['400ST']
+    out = {}
+    for k, name in Q4_CASES:
+        r40, r0 = lt.evaluate(a, c[name], e, n, DISC), lt.evaluate(a, c[name], e, n, 0.0)
+        out[k] = {'sav': r40.saving_pct, 'disc_only': r40.saving_pct - r0.saving_pct, 'gap_only': r0.saving_pct, 'spread': 100 * r0.gain_chf / r40.gain_chf,
+                  'gain': r40.gain_chf, 'pv': r40.pv_home_chf, 'buyer': r40.buyer_chf}
+    return out
+
+
+def export_price_2026_tariff_block():
+    """Export price x discount at EKZ's 2026 household tariff (D-068), flat export prices as in A-073; internal price per quarter = midpoint of the
+    export price and the energy price (A-076). ekz_2026 holds EKZ's 2026 payment at the same tariff (the strip of the chart)."""
+    from swiss.experiments import leg_export_2026 as e26
+    from swiss.experiments import leg_tariff_2026 as lt
+    from swiss.models import retail_tariff_2026 as rt
+    a = e26.arrays(pd.read_csv(e26.QCSV), 'net')
+    e, n = rt.energy_by_quarter(), rt.GRID_2026['400ST']
+    qq = lambda v: [round(float(np.quantile(v, p)), 2) for p in (0.05, 0.5, 0.95)]
+    rows = []
+    for pe in (0.04, 0.06, 0.08, 0.09, 0.10):
+        r0 = lt.evaluate(a, [pe] * 4, e, n, 0.0)
+        for disc in (0.4, 0.2, 0.0):
+            r = lt.evaluate(a, [pe] * 4, e, n, disc)
+            rows.append({'export_rp_kwh': round(pe * 100), 'case': CASES_2026_TARIFF.get(round(pe, 2), ''), 'discount_pct': round(disc * 100),
+                         'internal_rp_kwh': round(float(np.median(r.internal_rp)), 1), 'saving_pct_of_net_bill': qq(r.saving_pct),
+                         'share_from_price_spread_pct': qq(100 * r0.gain_chf / r.gain_chf) if disc > 0 else [100.0, 100.0, 100.0],
+                         'pv_home_chf_per_year': qq(r.pv_home_chf), 'pv_home_pct_of_own_net_bill': qq(r.pv_home_pct),
+                         'buyer_chf_per_year': qq(r.buyer_chf), 'buyer_pct_of_own_bill': qq(r.buyer_pct)})
+    c = e26.cases()
+    ekz = []
+    for k, name in Q4_CASES:
+        for disc in (0.4, 0.2, 0.0):
+            r = lt.evaluate(a, c[name], e, n, disc)
+            ekz.append({'case': name, 'quarterly_rp_kwh': [round(100 * p, 2) for p in c[name]], 'discount_pct': round(disc * 100),
+                        'export_weighted_rp_kwh': qq(r.export_weighted_rp), 'internal_rp_kwh': qq(r.internal_rp), 'saving_pct_of_net_bill': qq(r.saving_pct),
+                        'pv_home_chf_per_year': qq(r.pv_home_chf), 'buyer_chf_per_year': qq(r.buyer_chf)})
+    return {'label': 'assumed (prices: EKZ 2026 household tariff; flat export prices, and EKZ\'s 2026 payment with two Q4 cases); exports modeled',
+            'percentiles': '5th, 50th, 95th', 'rows': rows, 'ekz_2026': {'rows': ekz, 'q4_published': '2027-01-15'},
+            'note': 'EKZ Energie Erneuerbar by quarter and EKZ Netz 400ST (A-076); flat export prices 4 to 10 Rp/kWh as in A-073; the headline is EKZ\'s 2026 payment (D-068)'}
+
+
 def stop_block(sav, disc_only, blk):
+    """The portfolio-walk stop, at the headline basis (EKZ 2026 prices since D-068). blk: the export-price block at the 2026 tariff."""
     r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
-    answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
-              f'the feed-in price matters more: {r40[10]:.1f} to {r40[4]:.1f} % across 10 to 4 Rp/kWh.')
+    answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill at 2026 prices; just over half of that is the new grid-fee '
+              f'discount. Export prices of 10 to 4 Rp/kWh give {r40[10]:.1f} to {r40[4]:.1f} %.')
     assert len(answer.split()) < 40, len(answer.split())
-    assert 0.35 < disc_only / sav < 0.5, 'the "a bit under half" wording no longer fits the data'
+    assert 0.5 < disc_only / sav < 0.62, 'the "just over half" wording no longer fits the data'
     return {'question': 'What is sharing solar in a local electricity community worth to heat-pump homes?', 'answer': answer,
-            'numbers': [num(sav, 'assumed', '% of the community net bill', 'community of 30 homes, half with solar; modeled exports, assumed prices (8 Rp/kWh export, 9 Rp internal, 40 % discount)'),
+            'numbers': [num(sav, 'assumed', '% of the community net bill', 'community of 30 homes, half with solar; modeled exports; EKZ 2026 prices (household tariff and feed-in payment, midpoint of the two Q4 cases), 40 % discount'),
                         num(disc_only, 'assumed', '% of the community net bill', 'the part from the 40 % grid-fee discount alone'),
-                        num(r40[4] - r40[10], 'assumed', 'percentage points of the net bill', f'swing of the saving between a 10 and a 4 Rp/kWh export price ({r40[10]:.1f} and {r40[4]:.1f} %)')]}
+                        num(r40[4] - r40[10], 'assumed', 'percentage points of the net bill', f'swing of the saving between a 10 and a 4 Rp/kWh export price at the 2026 tariff ({r40[10]:.1f} and {r40[4]:.1f} %)')]}
 
 
-def headline_text(sav, sav_q, disc_only, gap_only, ex, n, blk):
-    r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
-    return (f'A community of 30 heat-pump homes, half of them with solar, saves about {sav:.1f} % of its net electricity bill by sharing the solar '
-            f'(range {sav_q[0]:.1f} to {sav_q[2]:.1f} % across {n} constructed communities; ASSUMED prices, MODELED exports). '
-            f'The new 40 % grid-fee discount alone accounts for {disc_only:.1f} % of the bill (assumed); the other {gap_only:.1f} % comes from the assumed gap between the retail '
-            f'and the 8 Rp/kWh export price, not from the discount; at an export price of 4 Rp the saving is {r40[4]:.1f} % and at 10 Rp {r40[10]:.1f} % (assumed). {ex:.1f} % of the community\'s grid imports are covered by neighbours\' solar (modeled). '
-            f'With ASSUMED solar on 12 of 24 metered homes, steering heat pumps to the community adds only {CONTROL["added_by_community_term_pct_points"]} percentage points of the bill beyond tariff-only steering '
-            f'and raises the community\'s highest 15-minute import by {CONTROL["highest_15min_import_change_pct"]["planners_without_peak_term"]} %, or {CONTROL["highest_15min_import_change_pct"]["with_peak_term"]} % with a peak term.')
+def headline_text(sav, rng, sav_q, disc_only, gap_only, sav23, ex, n):
+    return (f'A community of 30 heat-pump homes, half of them with solar, saves about {sav:.1f} % of its net electricity bill by sharing the solar at EKZ\'s 2026 prices '
+            f'({rng[0]:.1f} to {rng[1]:.1f} % for the two cases of the unpublished Q4 2026 feed-in payment; {sav_q[0]:.1f} to {sav_q[1]:.1f} % across {n} constructed communities; '
+            f'ASSUMED prices, MODELED exports). The new 40 % grid-fee discount accounts for {disc_only:.1f} % of the bill (assumed); the other {gap_only:.1f} % comes from the gap '
+            f'between the retail energy price and the export payment. At EKZ\'s 2023 tariff and an assumed 8 Rp/kWh export price the same communities saved {sav23:.1f} %, '
+            f'about the same in francs of a smaller bill. {ex:.1f} % of the community\'s grid imports are covered by neighbours\' solar (modeled). '
+            f'With ASSUMED solar on 12 of 24 metered homes and the 2023 tariff, steering heat pumps to the community adds only {CONTROL["added_by_community_term_pct_points"]} percentage points of the bill '
+            f'beyond tariff-only steering and raises the community\'s highest 15-minute import by {CONTROL["highest_15min_import_change_pct"]["planners_without_peak_term"]} %, '
+            f'or {CONTROL["highest_15min_import_change_pct"]["with_peak_term"]} % with a peak term.')
 
 
 def num(v, label, unit, note=''):
@@ -291,6 +369,15 @@ def main():
           'lost between days of a month': 100 * (d.x_month - d.x_day) / d.exports_kwh, 'lost between seasons': 100 * (d.x_year - d.x_month) / d.exports_kwh,
           'exchanged at 15 min, all homes with PV': 100 * allpv.x15 / allpv.exports_kwh}
     prof, n = day_profiles()
+    # headline basis since D-068: EKZ 2026 prices; midpoint of the two Q4 cases, ranges over both
+    b26 = basis_2026()
+    med = lambda key: [float(np.median(b26[k][key])) for k, _ in Q4_CASES]
+    h26 = {key: float(np.mean(med(key))) for key in ('sav', 'disc_only', 'gap_only', 'spread')}
+    h26['sav_range'] = sorted(round(v, 2) for v in med('sav'))
+    h26['sav_q'] = [round(min(float(np.quantile(b26[k]['sav'], 0.05)) for k, _ in Q4_CASES), 2), round(max(float(np.quantile(b26[k]['sav'], 0.95)) for k, _ in Q4_CASES), 2)]
+    h26['gain_range'] = sorted(round(v) for v in med('gain'))
+    h26['pv_range'], h26['buyer_range'] = sorted(round(v) for v in med('pv')), sorted(round(v) for v in med('buyer'))
+    tariff26_blk = export_price_2026_tariff_block()
     q = lambda v: [round(float(np.quantile(v, p)), 2) for p in (0.05, 0.5, 0.95)]
     out = {
         'question': 'What is a local electricity community worth to heat-pump homes with solar, measured with real households instead of a six-building composite?',
@@ -298,20 +385,30 @@ def main():
                     'label': 'constructed: homes drawn from one weather station, not one street'},
         'homes': homes_block(),
         'headline': {
-            'text': headline_text(np.median(sav_bill), q(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), np.median(100 * g0 / d.baseline_bill),
-                                  np.median(ex), len(d), export_price_block(d)),
+            'text': headline_text(h26['sav'], h26['sav_range'], h26['sav_q'], h26['disc_only'], h26['gap_only'], np.median(sav_bill), np.median(ex), len(d)),
+            'basis': 'EKZ 2026 prices (D-068): household tariff EKZ Energie Erneuerbar with grid EKZ Netz 400ST (A-076) and the 2026 feed-in payment (A-074), 40 % discount; '
+                     'value = midpoint of the medians for the two cases of the unpublished Q4 2026 payment',
             'verdict_vs_phase_b': 'explained by E4 (phase_b_gap): mostly PV on every Phase B building and real homes exchanging more at the same PV share; absolute numbers only',
             'exchange_pct_of_imports': num(np.median(ex), 'modeled', '% of community imports', 'exports reconstructed from daily totals (M-008); 5th, 50th and 95th percentile ' + str(q(ex))),
             'exchange_pct_of_imports_all_pv': num(100 * (allpv.x15 / allpv.imports_kwh).median(), 'modeled', '% of community imports', 'every home has PV'),
-            'saving_pct_of_net_bill': num(np.median(sav_bill), 'assumed', '% of the community net bill', 'tariff, 9 Rp internal price, 8 Rp export price and 40 % discount are assumptions; 5th, 50th and 95th percentile ' + str(q(sav_bill))),
-            'saving_pct_of_net_bill_discount_only': num(np.median(100 * (g - g0) / d.baseline_bill), 'assumed', '% of the community net bill', 'the part of the saving that exists only because of the 40 % grid-fee discount (total minus the saving at a 0 % discount); 5th, 50th and 95th percentile ' + str(q(100 * (g - g0) / d.baseline_bill))),
-            'saving_pct_of_net_bill_price_gap_only': num(np.median(100 * g0 / d.baseline_bill), 'assumed', '% of the community net bill', 'the saving at a 0 % discount: it comes from the assumed gap between the retail energy price and the 8 Rp export price'),
-            'saving_pct_of_net_bill_all_pv': num(100 * (ga / allpv.baseline_bill).median(), 'assumed', '% of the community net bill', 'every home has PV'),
-            'share_from_price_spread': num(np.median(spread), 'assumed', '% of the saving', 'saving that remains with a 0 % grid-fee discount'),
+            'saving_pct_of_net_bill': num(h26['sav'], 'assumed', '% of the community net bill',
+                                          f'EKZ 2026 prices; midpoint of {h26["sav_range"][0]:.2f} and {h26["sav_range"][1]:.2f} % (Q4 2026 payment at the Q1 2026 price or at the 6 Rp minimum); '
+                                          f'5th to 95th percentile across communities {h26["sav_q"][0]:.2f} to {h26["sav_q"][1]:.2f}'),
+            'saving_pct_of_net_bill_range': h26['sav_range'],
+            'saving_pct_of_net_bill_discount_only': num(h26['disc_only'], 'assumed', '% of the community net bill', 'the part that exists only because of the 40 % grid-fee discount (total minus the saving at a 0 % discount), EKZ 2026 prices'),
+            'saving_pct_of_net_bill_price_gap_only': num(h26['gap_only'], 'assumed', '% of the community net bill', 'the saving at a 0 % discount: the gap between the retail energy price and the export payment, EKZ 2026 prices'),
+            'saving_chf_per_year_range': h26['gain_range'],
+            'per_home_chf_per_year': {'pv_home': h26['pv_range'], 'buyer': h26['buyer_range']},
+            'saving_pct_of_net_bill_all_pv': num(100 * (ga / allpv.baseline_bill).median(), 'assumed', '% of the community net bill', 'every home has PV; EKZ 2023 tariff and 8 Rp/kWh (not repriced)'),
+            'share_from_price_spread': num(h26['spread'], 'assumed', '% of the saving', 'saving that remains with a 0 % grid-fee discount, EKZ 2026 prices'),
             'reconstruction_range_pct_of_imports': [round(float(np.median(ex)), 2), round(float(np.median(ex_s)), 2)],
             'control_assumed_pv': CONTROL,
+            'headline_2023': {'saving_pct_of_net_bill': num(np.median(sav_bill), 'assumed', '% of the community net bill', 'EKZ 2023 tariff, 8 Rp/kWh export, 9 Rp internal, 40 % discount; the headline until D-068; 5th, 50th and 95th percentile ' + str(q(sav_bill))),
+                              'saving_pct_of_net_bill_discount_only': num(np.median(100 * (g - g0) / d.baseline_bill), 'assumed', '% of the community net bill', 'EKZ 2023 tariff, 8 Rp/kWh'),
+                              'saving_pct_of_net_bill_price_gap_only': num(np.median(100 * g0 / d.baseline_bill), 'assumed', '% of the community net bill', 'EKZ 2023 tariff, 8 Rp/kWh'),
+                              'share_from_price_spread': num(np.median(spread), 'assumed', '% of the saving', 'EKZ 2023 tariff, 8 Rp/kWh')},
         },
-        'stop': stop_block(np.median(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), export_price_block(d)),
+        'stop': stop_block(h26['sav'], h26['disc_only'], tariff26_blk),
         'chart_day_profile': {
             'title': 'A typical day in a community of 30 homes, half with solar',
             'unit': 'kW, community total', 'step_minutes': 15, 'n_draws': n,
@@ -324,6 +421,7 @@ def main():
         },
         'sensitivity_saving_pct_gross_import_cost': {f'discount {int(dc * 100)} %': q(100 * gain(d, dc) / d.baseline_import_cost) for dc in (0.4, 0.2, 0.0)},
         'sensitivity_export_price': {**export_price_block(d), 'ekz_2026': export_price_2026_block()},
+        'sensitivity_export_price_2026_tariff': tariff26_blk,
         'uncertainty_homes': uncertainty_block(df),
         'battery': battery_block(),
         'prices_2026': prices_2026_block(),

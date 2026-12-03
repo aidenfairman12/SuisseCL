@@ -43,18 +43,19 @@ def dispatch_sums(F, D, capacity, e, n, quarter, eta_rt=0.9, c_rate=0.5, dt=0.25
     """Yearly sums without storing the series. e, n: energy and grid-use price per interval (CHF/kWh); quarter: 1 to 4 per interval.
     Returns arrays of shape (R, K) and (R, K, 4):
       charged_q    kWh taken from the community surplus, per quarter (it would otherwise be exported)
-      discharged   kWh delivered to the community's draw
+      discharged   kWh delivered to the community's draw; discharged_q the same per quarter
       discharged_e sum of discharged kWh times the energy price;  discharged_n  the same with the grid-use price
       charged_n    sum of charged kWh times the grid-use price (to bound a fee on losses)
       soc_end      energy left at the end of the year"""
     R, K = np.shape(F)[1], np.atleast_1d(capacity).size
-    out = {'charged_q': np.zeros((R, K, 4)), 'discharged': np.zeros((R, K)), 'discharged_e': np.zeros((R, K)),
+    out = {'charged_q': np.zeros((R, K, 4)), 'discharged_q': np.zeros((R, K, 4)), 'discharged': np.zeros((R, K)), 'discharged_e': np.zeros((R, K)),
            'discharged_n': np.zeros((R, K)), 'charged_n': np.zeros((R, K))}
     soc = None
     for t, c, d, soc in _steps(F, D, capacity, eta_rt, c_rate, dt, soc0):
         out['charged_q'][:, :, quarter[t] - 1] += c
         out['charged_n'] += c * n[t]
         out['discharged'] += d
+        out['discharged_q'][:, :, quarter[t] - 1] += d
         out['discharged_e'] += d * e[t]
         out['discharged_n'] += d * n[t]
     out['soc_end'] = soc

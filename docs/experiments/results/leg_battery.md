@@ -1,6 +1,19 @@
 # E3: a shared battery for the reference community
 
-Written by `swiss/experiments/leg_battery.py` (EXP-032). 400 reference communities (30 homes, half with PV). Battery owned by the community, charged only from the community surplus in a 15-minute interval and discharged only into its deficit (StromVV art. 19h para 4, 19e para 4); usable capacity 25, 50, 100, 200 kWh, power half the capacity per hour, round trip 90 %, empty on 1 January, greedy rule (A-075). Draws measured, exports modeled (M-008), battery and prices assumed, communities constructed. Median [5th, 95th percentile] across communities. Break-even: battery price per kWh of usable capacity that the yearly value pays back over 15 years at 3 % (annuity factor 0.0838), no running costs, replacement or degradation. Runtime 4 s.
+Written by `swiss/experiments/leg_battery.py` (EXP-032). 400 reference communities (30 homes, half with PV). Battery owned by the community, charged only from the community surplus in a 15-minute interval and discharged only into its deficit (StromVV art. 19h para 4, 19e para 4); usable capacity 25, 50, 100, 200 kWh, power half the capacity per hour, round trip 90 %, empty on 1 January, greedy rule (A-075). Draws measured, exports modeled (M-008), battery and prices assumed, communities constructed. Median [5th, 95th percentile] across communities. Break-even: battery price per kWh of usable capacity that the yearly value pays back over 15 years at 3 % (annuity factor 0.0838), no running costs, replacement or degradation. Runtime 5 s.
+
+## At EKZ's 2026 prices (headline basis since D-068), discount 40 %, net reconstruction
+
+| Battery, kWh | Q4 2026 payment | Value, CHF a year | Added saving, points | Saving with battery, % | Break-even, CHF per kWh |
+|---|---|---|---|---|---|
+| 25 | at the minimum | 290 [255, 330] | 0.64 [0.48, 0.85] | 4.68 [3.78, 5.75] | 138 [122, 158] |
+| 25 | at the Q1 2026 price | 258 [230, 287] | 0.58 [0.44, 0.74] | 4.23 [3.43, 5.18] | 123 [110, 137] |
+| 50 | at the minimum | 539 [468, 615] | 1.19 [0.90, 1.58] | 5.22 [4.21, 6.43] | 129 [112, 147] |
+| 50 | at the Q1 2026 price | 483 [426, 537] | 1.08 [0.82, 1.39] | 4.73 [3.87, 5.80] | 115 [102, 128] |
+| 100 | at the minimum | 969 [835, 1109] | 2.14 [1.60, 2.86] | 6.16 [5.00, 7.71] | 116 [100, 132] |
+| 100 | at the Q1 2026 price | 877 [760, 987] | 1.95 [1.47, 2.57] | 5.61 [4.59, 6.98] | 105 [91, 118] |
+| 200 | at the minimum | 1640 [1360, 1900] | 3.62 [2.65, 4.85] | 7.65 [6.08, 9.66] | 98 [81, 113] |
+| 200 | at the Q1 2026 price | 1498 [1257, 1708] | 3.33 [2.47, 4.39] | 6.98 [5.60, 8.77] | 89 [75, 102] |
 
 ## Export price 8 Rp/kWh, discount 40 %, reconstruction: net
 
