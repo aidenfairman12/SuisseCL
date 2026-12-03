@@ -2,18 +2,19 @@
 
 What is sharing solar with neighbours worth to Swiss heat-pump homes? A simulation of local electricity communities built from 593 real heat-pump homes in canton Zurich, after an earlier study of a six-building district on CityLearn 3.3.0, with a public site that traces every number to its source.
 
-**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. Phases A to C (the six-building district: heating baseline; solar, battery and control; climate and cooling) were approved on 2026-11-20, and Phase D (the energy community with real homes) on 2026-12-03 (D-063).
+**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. Phases A to C (the six-building district: heating baseline; solar, battery and control; climate and cooling) were approved on 2026-11-20, and Phase D (the energy community with real homes) on 2026-12-03 (D-063). Phase E (the 2026 export price, uncertainty from the homes, a shared battery, the gap to the composite, site and summary) is done and awaits the gate.
 
 ![The SuisseCL home page](docs/img/landing.jpg)
 
 ## Main findings
 
 **Energy community with real homes (Phase D)**
-- **Sharing solar saves a community about 5 % of its bill, and the export price moves that most.** A community of 30 heat-pump homes, half with solar, saves 5.0 % of its net electricity bill (4.0 to 6.3 % across 400 constructed communities). 2.3 points come from the new 40 % grid-fee discount and 2.7 from the assumed gap between the retail price and the 8 Rp/kWh export price; at 4 Rp/kWh the saving is 7.6 %, at 10 Rp/kWh 3.5 %.
+- **Sharing solar saves a community about 5 % of its bill, and the export price moves that most.** A community of 30 heat-pump homes, half with solar, saves 5.0 % of its net electricity bill (4.0 to 6.3 % across 400 constructed communities). 2.3 points come from the new 40 % grid-fee discount and 2.7 from the assumed gap between the retail price and the 8 Rp/kWh export price; at 4 Rp/kWh the saving is 7.6 %, at 10 Rp/kWh 3.5 %. With what EKZ actually pays for exports in 2026 (the quarterly market price, at least 6 Rp/kWh) it is 4.8 to 5.2 %, depending on the last quarter's price, which is published in January 2027.
 - **Most shared solar arrives at the wrong time.** Neighbours use 31 % of the exported solar within the same 15 minutes; 45 % comes at the wrong time of day, 7 % on the wrong day and 16 % in the wrong season.
+- **A shared battery would help but does not pay yet.** A 50 kWh community battery, charged only from the community's own surplus, raises the saving to 6.4 %, about 490 CHF a year for the community; it pays back over 15 years only at 80 to 130 CHF per kWh of capacity, against about 586 CHF/kWh for installed home batteries (Swissolar).
 - **Smart control adds little to the sharing.** Steering heat pumps toward the community adds 0.4 points beyond tariff-only steering (24 metered homes, solar assumed on 12, eight test weeks) and raises the community's highest 15-minute import by 34 %, or 11 % with a peak term.
 
-Numbers come from `docs/phases/phase_d_completion_report.md`. Imports are measured, exports are modeled (rebuilt from daily totals), prices are assumed, and communities are constructed (drawn from homes near one weather station, not one municipality). The 593 homes include 95 with solar, so the 400 communities overlap and their spread says little about a different set of homes.
+Numbers come from `docs/phases/phase_d_completion_report.md`. Imports are measured, exports are modeled (rebuilt from daily totals), prices are assumed, and communities are constructed (drawn from homes near one weather station, not one municipality). The 593 homes include 95 with solar; resampling the homes 1,000 times keeps the median saving between 4.7 and 5.4 % in 90 % of the replicates. The earlier six-building composite shared only 3 to 4 % of its imports mainly because it had solar on every building, so all of them exported at the same hours (Phase E, E4). Phase E numbers: `docs/phases/phase_e_completion_report.md`.
 
 **Six-building district (Phases A to C)**
 - **Warming cuts heating more than it adds cooling.** At +3 °C the district's heating electricity falls 25.8 % (70,388 to 52,258 kWh a year, 18,130 kWh less). In the same typical year, cooling one apartment building adds 2,046 to 4,167 kWh and cooling five of the six buildings 10,809 kWh; solar directly covers 74 to 89 % of it. Across all climates and heat-wave years, one cooled building adds 1,072 to 4,535 kWh. The yearly heat peak falls less than the yearly heat (10.1 % against 25.8 %).
@@ -71,6 +72,7 @@ cd web && npm ci && npm run dev                                         # dashbo
 
 ### Where to read first
 - `docs/phases/phase_d_completion_report.md`: the energy-community study, the one the site opens on.
+- `docs/phases/phase_e_completion_report.md`: the extension (2026 export price, bootstrap, shared battery, the gap to the composite); `docs/summary/suissecl_summary.pdf`: a two-page summary of both studies.
 - `docs/phases/phase_a_completion_report.md`, `phase_b_completion_report.md`, `phase_c_completion_report.md`: the six-building district, what was built, what was found, limitations.
 - `docs/experiments/validation_reports/`: validation, cost-bound and climate-matrix reports.
 - `docs/dashboard/data_contract_v1.md`: the simulation-to-dashboard data contract.

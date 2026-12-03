@@ -10,6 +10,8 @@ function Chip({ children, ok, bad, title }: { children: React.ReactNode; ok?: bo
   return <span title={title} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5", ok && "border-emerald-300 bg-emerald-50 text-emerald-800", bad && "border-red-300 bg-red-50 font-medium text-red-700")}>{children}</span>;
 }
 
+const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
+
 /** Data sources the dashboard actually shows (licence text exactly as recorded in the registry) and the build status. */
 export function SiteFooter() {
   const { nodes, meta } = useBundle();
@@ -32,10 +34,14 @@ export function SiteFooter() {
                 <li key={s.id}>
                   <NodeLink id={s.id} label={String(s.fields.name)} className="font-sans text-xs font-medium" /> — {String(s.fields.publisher)}.{" "}
                   <span>Licence: {String(s.fields.licence)}.</span>
+                  {/CC BY 4\.0/.test(String(s.fields.licence)) && <>{" "}<a href={CC_BY} target="_blank" rel="noreferrer" className="underline">Licence terms</a>.</>}
                 </li>
               ))}
             </ul>
-            <p>Shown as recorded in this project’s data-source registry; open a source for its full entry. Series marked estimated, calculated or constructed were produced by this project from these sources.</p>
+            <p>
+              Shown as recorded in this project’s data-source registry; open a source for its full entry. This project changed the data: it cleaned, resampled, aggregated and gap-filled the
+              series and combined them with its own models. Series marked estimated, calculated or constructed were produced by this project from these sources; no publisher endorses this site.
+            </p>
           </>
         )}
         {meta && (

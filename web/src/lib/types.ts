@@ -316,7 +316,35 @@ export type LegData = {
   chart_day_profile: { title: string; unit: string; step_minutes: number; n_draws: number; series_labels: Record<string, [string, string]>; seasons: Record<string, LegProfile>; time_axis: string };
   chart_mismatch: { title: string; unit: string; label: string; bars: { name: string; median: number; p5: number; p95: number }[] };
   sensitivity_saving_pct_gross_import_cost: Record<string, number[]>;
-  sensitivity_export_price: { label: string; note: string; rows: { export_rp_kwh: number; case: string; discount_pct: number; internal_rp_kwh: number; saving_pct_of_net_bill: number[]; share_from_price_spread_pct: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[] };
+  sensitivity_export_price: {
+    label: string; note: string; rows: { export_rp_kwh: number; case: string; discount_pct: number; internal_rp_kwh: number; saving_pct_of_net_bill: number[]; share_from_price_spread_pct: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[];
+    /** Phase E: EKZ's 2026 payment, quarter by quarter; Q4 2026 shown as two cases until it is published. Triples are 5th, 50th, 95th percentile. */
+    ekz_2026?: {
+      label: string; note: string; q4_published: string; minimum_rp_kwh: number; reference_market_price_chf_mwh: Record<string, number>;
+      by_quarter_pct_of_year: { label: string; exports: number[]; exchanged: number[]; imports: number[] };
+      rows: { case: string; quarterly_rp_kwh: number[]; discount_pct: number; export_weighted_rp_kwh: number[]; shared_kwh_rp_kwh: number[]; internal_rp_kwh: number[]; saving_pct_of_net_bill: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[];
+    };
+  };
+  /** Phase E: 90 % interval of the median saving and exchange across bootstrap replicates over homes. */
+  uncertainty_homes?: {
+    label: string; note: string; replicates: number; interval_width_points_by_resampled_pool: Record<string, number>;
+    rows: { reconstruction: string; station: string; communities: number; saving_pct_of_net_bill: number; saving_interval_90: number[]; exchange_pct_of_imports: number; exchange_interval_90: number[] }[];
+  };
+  /** Phase E: a shared community battery; triples are 5th, 50th, 95th percentile. */
+  battery?: {
+    label: string; note: string;
+    without_battery: { saving_pct_of_net_bill: number[]; covered_pct_of_draw: number[] };
+    rows: { capacity_kwh: number; delivered_kwh_per_year: number[]; full_cycles_per_year: number[]; covered_pct_of_draw: number[]; value_chf_per_year: number[]; added_points: number[]; saving_pct_of_net_bill: number[]; breakeven_chf_per_kwh: number[] }[];
+    breakeven_median_by_export_price: Record<string, number>[];
+    assumptions: { power_per_hour_share_of_capacity: number; round_trip_efficiency: number; years: number; interest_rate: number; annuity_factor: number };
+    installed_price_reference_chf_per_kwh: Record<string, number | string>;
+  };
   phase_b_comparison: { exchange_pct_of_imports: number[]; saving_pct_of_net_bill: number[]; label: string; note?: string };
+  /** Phase E: the exchange gap to the six-building composite, one change at a time. */
+  phase_b_gap?: {
+    label: string; note: string; ranges: string; not_built: string;
+    rows: { case: string; step: string; members: number; kind: string; exchange_pct_of_imports: number[]; exports_pct_of_imports: number }[];
+    path_a: { step: string; from: number; to: number }[]; path_b: { step: string; from: number; to: number }[];
+  };
   labels: Record<string, string>;
 };

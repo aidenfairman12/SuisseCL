@@ -39,7 +39,7 @@ Licence checks done 2026-11-17 (public documentation read; **not a legal review*
 cite the source and do not imply endorsement); Energy-Charts is CC BY 4.0 with attribution "energy-charts.info" for the endpoints and countries used (not the restricted day-ahead prices).
 
 **Open compliance items now that the site is public** (none is solved by the hosting choice):
-1. CC BY expects a link to the licence and a note that the data was changed; the footer gives publisher and licence text but not yet links or the change note.
+1. CC BY expects a link to the licence and a note that the data was changed: done in Phase E (the footer links the CC BY 4.0 terms for every source under that licence and says how the project changed the data).
 2. The EPFL article is CC BY-NC-ND: show only aggregate statistics from the dataset (CC BY 4.0), never reproduce the article.
 3. Vercel Hobby is for non-commercial use only.
 4. Whether unvalidated work in progress should stay visible is the owner's call; the dashboard labels it as such.

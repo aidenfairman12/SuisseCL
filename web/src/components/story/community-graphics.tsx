@@ -291,6 +291,9 @@ export function PriceChart({ d }: { d: LegData }) {
   const ref8 = withD.find((r) => r.case.startsWith("reference"));
   const ekzMin = withD.find((r) => r.case.startsWith("EKZ 2026 minimum"));
   const ekzBonus = withD.find((r) => r.case.includes("HKN"));
+  // EKZ's 2026 payment, averaged over the year's exports: a strip from the lowest to the highest case for the unpublished last quarter.
+  const w26 = (d.sensitivity_export_price.ekz_2026?.rows ?? []).filter((r) => r.discount_pct === discounts[0]).map((r) => r.export_weighted_rp_kwh[1]);
+  const strip = w26.length ? [Math.min(...w26), Math.max(...w26)] : null;
   const x0 = withD[0].export_rp_kwh, x1 = withD[withD.length - 1].export_rp_kwh;
   const yMax = Math.ceil(Math.max(...withD.map((r) => r.saving_pct_of_net_bill[2])) / 2) * 2;
   const narrow = w < 480;
@@ -315,7 +318,7 @@ export function PriceChart({ d }: { d: LegData }) {
       </ul>
       {w > 0 && (
         <svg width={w} height={H} role="img" className="block"
-          aria-label={`Saving with the ${discounts[0]} % grid-fee discount: ${withD.map((r) => `${fmt(r.saving_pct_of_net_bill[1], 1)} % at ${r.export_rp_kwh} Rp/kWh`).join(", ")}. Without the discount: ${without.map((r) => `${fmt(r.saving_pct_of_net_bill[1], 1)} %`).join(", ")}.`}>
+          aria-label={`Saving with the ${discounts[0]} % grid-fee discount: ${withD.map((r) => `${fmt(r.saving_pct_of_net_bill[1], 1)} % at ${r.export_rp_kwh} Rp/kWh`).join(", ")}. Without the discount: ${without.map((r) => `${fmt(r.saving_pct_of_net_bill[1], 1)} %`).join(", ")}.${strip ? ` EKZ's 2026 payment averages ${fmt(strip[0], 1)} to ${fmt(strip[1], 1)} Rp/kWh.` : ""}`}>
           {yTicks.map((t) => (
             <g key={t}>
               <line x1={L} x2={L + pw} y1={Y(t)} y2={Y(t)} stroke={t === 0 ? "#a1a1aa" : GRIDLINE} />
@@ -324,7 +327,13 @@ export function PriceChart({ d }: { d: LegData }) {
           ))}
           {withD.map((r) => <text key={r.export_rp_kwh} x={X(r.export_rp_kwh)} y={base + 16} textAnchor="middle" fontSize={11} fill={MUTED}>{r.export_rp_kwh}</text>)}
           <text x={L + pw} y={base + 33} textAnchor="end" fontSize={11} fill={MUTED}>export price, Rp/kWh</text>
-          {marker(ekzMin, narrow ? "EKZ minimum" : "EKZ 2026 minimum", "end")}
+          {strip && (
+            <g>
+              <rect x={X(strip[0])} y={T - 8} width={Math.max(3, X(strip[1]) - X(strip[0]))} height={base - T + 8} fill="#a1a1aa" fillOpacity={0.2} />
+              <text x={(X(strip[0]) + X(strip[1])) / 2} y={T - 12} textAnchor="middle" fontSize={11.5} fill={MUTED}>{narrow ? "2026" : "EKZ 2026"}</text>
+            </g>
+          )}
+          {marker(ekzMin, narrow ? "minimum" : "EKZ minimum", "end")}
           {marker(ekzBonus, narrow ? "+ bonus" : "+ full origin bonus", "start")}
           <path d={band} fill={SHARED} fillOpacity={0.13} />
           <path d={path(without, 1)} fill="none" stroke="#a1a1aa" strokeWidth={1.8} strokeDasharray="5 4" />
