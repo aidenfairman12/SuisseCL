@@ -1,25 +1,32 @@
-// Navigation structure shared by the header menu and the story page's deep-dive links.
-export type NavItem = { href: string; label: string; hint: string };
-export const DEEP_DIVE: { group: string; items: NavItem[] }[] = [
-  { group: "Explore", items: [
-    { href: "/district/", label: "District", hint: "inspect buildings and timestep flows" },
-    { href: "/explorer/", label: "Explorer", hint: "pick a climate, cooling level and controller" },
-    { href: "/houses/", label: "Houses", hint: "what cooling adds per building and what reaches the grid" },
-    { href: "/climate/", label: "Climate", hint: "warmer weather and a heat-wave week" },
+// Navigation shared by the header, the page headers and the earlier study's list of detail pages.
+export type NavItem = { href: string; label: string; hint: string; short?: string };
+
+/** The menu: two studies, how they were built, and where every number comes from. */
+export const MAIN: NavItem[] = [
+  { href: "/", label: "Energy community", short: "Community", hint: "what sharing solar is worth to real heat-pump homes" },
+  { href: "/district/", label: "Six-building district", short: "District", hint: "the earlier study: heating, solar, control and a warmer climate" },
+  { href: "/methods/", label: "Methods", hint: "data, model and how the project was built" },
+  { href: "/audit/", label: "Audit", hint: "where every number comes from, and its known limits" },
+];
+
+/** Detail pages, not in the menu: each is linked from the page it belongs to and names it in its header. */
+export const DETAILS: { parent: NavItem; items: NavItem[] }[] = [
+  { parent: MAIN[1], items: [
+    { href: "/scenarios/", label: "Scenarios", hint: "solar, battery, building and price assumptions, and what an ideal controller could save" },
+    { href: "/controllers/", label: "Controllers", hint: "how close real controllers get to the ideal saving" },
+    { href: "/climate/", label: "Climate", hint: "the warmer weather years and the heat-wave week" },
     { href: "/cooling/", label: "Cooling", hint: "warming and cooling levels across the district" },
-    { href: "/community/", label: "Community", hint: "what a local energy community is worth to real homes with solar" },
-    { href: "/overview/", label: "Overview", hint: "system scope and energy flows" },
+    { href: "/houses/", label: "Houses", hint: "what cooling adds per building and what reaches the grid" },
+    { href: "/explorer/", label: "Explorer", hint: "pick a climate, a cooling level and a controller" },
   ] },
-  { group: "Methods", items: [
-    { href: "/methods/", label: "Data & methods", hint: "sources, licences, pipeline and how it was built" },
-    { href: "/scenarios/", label: "Scenarios", hint: "solar, battery, building model and price assumptions" },
-    { href: "/controllers/", label: "Controllers", hint: "ideal saving against real controllers" },
-    { href: "/results/", label: "Results", hint: "annual controller comparison" },
-    { href: "/model/", label: "Model", hint: "devices, assumptions and control" },
+  { parent: MAIN[2], items: [
+    { href: "/model/", label: "Model", hint: "heat pumps, tanks, solar, battery and building model" },
     { href: "/inputs/", label: "Inputs", hint: "weather, price, carbon and demand" },
   ] },
-  { group: "Audit", items: [
-    { href: "/audit/", label: "Audit", hint: "registry, validation and known limitations" },
-    { href: "/glossary/", label: "Glossary", hint: "terms and definitions" },
-  ] },
 ];
+
+/** The page that a detail page belongs to, if any. */
+export function parentOf(pathname: string): NavItem | null {
+  const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return DETAILS.find((g) => g.items.some((i) => i.href === p))?.parent ?? null;
+}

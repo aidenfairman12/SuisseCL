@@ -3,7 +3,7 @@ import { useState } from "react";
 import { DEFAULT_CONTROLLER, DistrictView } from "@/components/district/district-view";
 import { Hero } from "./hero";
 import { ClimateFinding, ControlFinding, FlexibilityFinding } from "./findings";
-import { DeepDive, How, Trust } from "./sections";
+import { DistrictDetails, How, Trust } from "./sections";
 import { useLanding } from "./landing-data";
 import { HeatPeakSection } from "./heat-peaks-section";
 
@@ -22,7 +22,7 @@ export function StoryPage() {
       <ControlFinding d={d} />
       <How />
       <Trust />
-      <DeepDive />
+      <DistrictDetails />
     </div>
   );
 }

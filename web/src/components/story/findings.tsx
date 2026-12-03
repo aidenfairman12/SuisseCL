@@ -13,7 +13,7 @@ function Section({ n, title, lead, children }: { n: number; title: string; lead:
   return (
     <section className="space-y-5">
       <div className="space-y-2">
-        <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">Finding {n}</div>
+        <div className="text-sm font-medium text-zinc-500">Finding {n}</div>
         <h2 className="max-w-4xl text-2xl font-semibold leading-snug tracking-tight">{title}</h2>
         <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">{lead}</p>
       </div>

@@ -1,11 +1,6 @@
-import { CommunityPage } from "@/components/community/community-page";
-import { PageHeader } from "@/components/page-shell";
+import { Redirect } from "@/components/redirect";
 
+// The community study is the home page now; this address stays so older links (the portfolio walk) keep working.
 export default function Community() {
-  return (
-    <>
-      <PageHeader title="Energy community" page="community" />
-      <CommunityPage />
-    </>
-  );
+  return <Redirect to="/" label="the energy-community study" />;
 }

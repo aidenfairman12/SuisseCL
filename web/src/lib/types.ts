@@ -301,10 +301,16 @@ export type LegProfile = { draw: number[]; feed: number[]; x: number[] };
 export type LegData = {
   question: string;
   setting: { homes: number; pv_share: number; draws_per_station: number; stations: string[]; label: string };
+  homes: { total: number; with_pv: number; buyers: number; by_station: Record<string, { pv: number; buyer: number }>; communities: number; label: string; note: string };
   headline: {
     text: string; verdict_vs_phase_b: string; exchange_pct_of_imports: LegNumber; exchange_pct_of_imports_all_pv: LegNumber; saving_pct_of_net_bill: LegNumber;
     saving_pct_of_net_bill_all_pv: LegNumber; saving_pct_of_net_bill_discount_only: LegNumber; saving_pct_of_net_bill_price_gap_only: LegNumber; share_from_price_spread: LegNumber; reconstruction_range_pct_of_imports: number[];
-    control_assumed_pv: { label: string; added_by_community_term_pct_points: number; source: string };
+    control_assumed_pv: {
+      label: string; added_by_community_term_pct_points: number; source: string;
+      saving_pct_of_bill_own_bill_planner: number; saving_pct_of_bill_community_planner: number;
+      highest_15min_import_change_pct: { planners_without_peak_term: number; with_peak_term: number };
+      homes: number; homes_with_assumed_pv: number; test_weeks: number;
+    };
   };
   stop: { question: string; answer: string; numbers: LegNumber[] };
   chart_day_profile: { title: string; unit: string; step_minutes: number; n_draws: number; series_labels: Record<string, [string, string]>; seasons: Record<string, LegProfile>; time_axis: string };

@@ -12,8 +12,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "SuisseCL — Swiss district energy simulation",
-  description: "Explore and inspect a Swiss residential district energy simulation built with CityLearn.",
+  title: "SuisseCL: what sharing solar is worth to Swiss heat-pump homes",
+  description: "A simulation of local electricity communities built from real Swiss heat-pump homes, with every number traced to its source.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
