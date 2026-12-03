@@ -27,7 +27,7 @@ Phase D found that sharing solar saves a community of 30 heat-pump homes about 5
 
 - Record EKZ's 2026 rule (SRC-018: base payment at least 6.00 Rp/kWh for PV under 30 kW, equal to the BFE quarterly reference market price where higher, plus up to 3.00 Rp/kWh for guarantees of origin) and the published 2026 BFE quarterly reference market prices for solar as a new source.
 - Compute the 2026 export price a small installation receives, quarter by quarter, and weight it by the quarter's modeled exports.
-- Add it as a labelled case to the export-price block (A-073 method, bills are linear in the export price). The headline reference stays 8 Rp/kWh until the owner decides (E1 ends with that question).
+- Add it as a labelled case to the export-price block (A-073 method, bills are linear in the export price). The headline reference stays 8 Rp/kWh until the owner decides (E1 ends with that question). Decided: it stays (D-065).
 
 **E2 — Uncertainty from the homes**
 
@@ -40,7 +40,7 @@ Phase D found that sharing solar saves a community of 30 heat-pump homes about 5
 - One battery per community, owned by the community, charged only from community surplus (feed-in above draw in the interval) and discharged only to cover community draw. This complies with StromVV 19h 4 (storage feeds in no more than it draws, no arbitrage) and 19e 4 (one community only).
 - Sizes 0, 25, 50, 100 and 200 kWh for the reference community; power half the capacity per hour; round-trip efficiency 90 %; empty on 1 January. All assumptions.
 - Report the added exchange, the added saving (CHF a year and % of the net bill, by export price) and the battery cost per kWh at which it pays off over 15 years at 3 % (all assumed), for both export reconstructions.
-- E3b (separate decision after E3): heat-pump control on the real PV homes, the D5 extension left open in D-063.
+- E3b (separate decision after E3): heat-pump control on the real PV homes, the D5 extension left open in D-063. Not run (D-066).
 
 **E4 — Why real homes share more (ISS-058)**
 

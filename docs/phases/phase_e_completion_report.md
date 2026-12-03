@@ -1,6 +1,6 @@
 # Phase E completion report — firmer numbers and what would raise the value of sharing
 
-**Status:** all five tasks done on 2026-12-03 on branch `phase-e`; awaiting the owner's gate. Two owner decisions are open (section 4).
+**Status:** all five tasks done on 2026-12-03 on branch `phase-e`; awaiting the owner's gate. The two checkpoint decisions are taken (D-065, D-066; section 4).
 **Plan:** `docs/phases/phase_e_plan.md` (authorised by D-064). Phase D numbers are unchanged; every Phase E output is additive.
 
 ## 1. Results
@@ -27,9 +27,9 @@
 - Site: eslint and TypeScript clean; desktop and phone screenshots of the home page, scenarios, controllers and cooling pages with no horizontal overflow and no console errors.
 - `swiss/dashboard/lint.py`: the only errors are registry entries without an audit node (A-074, A-075, D-063, D-064, EXP-030 to EXP-033, ISS-061, ISS-062, SRC-019, SRC-020), which the audit-bundle rebuild resolves.
 
-## 4. Open items for the owner
+## 4. Owner decisions and open items
 
-1. **Headline reference (E1 checkpoint).** The headline stays at 8 Rp/kWh; the site shows the 2026 range beside it. Recommendation: keep this until the Q4 2026 price is published on 15 January 2027, then switch to the single 2026 number. If the 2026 framing is adopted, the portfolio-walk stop sentence "the feed-in price matters more: 3.5 to 7.6 % across 10 to 4 Rp/kWh" should change as well, since within EKZ's actual payment the saving moves only between 4.8 and 5.2 %.
-2. **E3b (heat-pump control on the real PV homes).** Recommendation: do not run it. D5 found +0.4 points on metered homes with assumed PV, so even twice that would not change the result, and it would add the heat-pump disaggregation as a new model risk.
+1. **Headline reference (E1 checkpoint): decided, D-065.** The headline keeps 8 Rp/kWh; EKZ's 2026 payment stays a labelled case beside it. The portfolio-walk stop stays as it is.
+2. **E3b (heat-pump control on the real PV homes): decided, D-066.** Not run; D5 stays on metered homes with assumed PV.
 3. **Retail tariff.** The bill still uses EKZ's standard tariff of 2023 (A-015); pricing imports with the 2026 tariff would make the bill a single year (ISS-061).
 4. **Audit bundle and push.** Rebuild the audit bundle on a clean committed tree on the owner's machine (`PYTHONPATH=. cl/bin/python -I swiss/dashboard/build_bundle.py`, then `lint.py --check-fresh`), then push `phase-e`. Merging to `main` redeploys the site.
