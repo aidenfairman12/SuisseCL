@@ -59,7 +59,7 @@ function DistrictPipeline() {
   return (
     <section id="district" className="scroll-mt-20 space-y-4">
       <H2>The six-building district</H2>
-      <p className="max-w-3xl leading-relaxed text-zinc-700">From raw data to the dashboard, in the order the pipeline runs.</p>
+      <p className="max-w-3xl leading-relaxed text-zinc-700">The earlier study&apos;s pipeline, from raw data to the dashboard. Its results are on the <Link href="/district/" className="text-blue-700 hover:underline">six-building district</Link> page.</p>
       {!p ? <div className="h-40 rounded-xl border bg-muted/20" /> : (
         <>
           <ol className="grid items-stretch gap-2 md:grid-cols-6" aria-label="Pipeline">

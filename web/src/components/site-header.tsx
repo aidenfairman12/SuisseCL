@@ -5,7 +5,7 @@ import { SearchButton } from "./search";
 import { MAIN, parentOf } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-/** The menu: the two studies, Methods and Audit. Detail pages light up the page they belong to. */
+/** The menu: the community study, Methods and Audit. Detail pages light up the menu page they belong to, if any. */
 export function SiteHeader() {
   const pathname = usePathname();
   const parent = parentOf(pathname)?.href;
