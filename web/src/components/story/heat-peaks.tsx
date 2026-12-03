@@ -17,6 +17,7 @@ export type HeatPeaksData = {
   cells: Record<string, Record<string, Row>>;
   changes: Record<string, Record<string, Record<"heat_el" | "heat_th", Change>>>;
   capped?: Record<string, Record<string, { rated_kw: number; hours_at_cap: number; kh_below_setpoint: number; hours_below_comfort_lower: number }>>;
+  capacity_check?: { sfh_low_model_over_real: number };
 };
 const WARM = "gwl3.0_none", NOW = "hist_none";
 const pct = (v: number, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? `${fmt(0, d)} %` : `${v > 0 ? "+" : "−"}${fmt(Math.abs(v), d)} %`);

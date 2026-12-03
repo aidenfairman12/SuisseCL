@@ -8,10 +8,7 @@ import { Fold, Table, fmt } from "@/components/phase-b/shared";
 import { useBundle, useBundleFile } from "@/lib/bundle";
 import { PALETTE } from "@/lib/palette";
 import type { LegData } from "@/lib/types";
-import { cn } from "@/lib/utils";
-
-type Kind = "measured" | "modeled" | "assumed";
-const CLASS: Record<Kind, string> = { measured: "measured", modeled: "modeled", assumed: "assumption" };
+import { Bars, DefList, H2, P, Placeholder, Small, Tag, Tags } from "./page-bits";
 
 /** Short name of a priced case, read from the case text in the data. */
 const caseName = (c: string) => (c.startsWith("reference") ? "reference" : c.includes("HKN") ? "EKZ minimum + full origin bonus" : c.startsWith("EKZ 2026 minimum") ? "EKZ 2026 minimum" : "");
@@ -22,39 +19,6 @@ const LOSS: Record<string, string> = {
   "lost between days of a month": "on the wrong day",
   "lost between seasons": "in the wrong season",
 };
-
-function Tag({ kind, children }: { kind: Kind; children: ReactNode }) {
-  const { colours } = useBundle();
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs text-zinc-700">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: colours[CLASS[kind]] ?? PALETTE.muted }} />
-      {children}
-    </span>
-  );
-}
-
-const Tags = ({ children }: { children: ReactNode }) => <p className="flex flex-wrap gap-1.5">{children}</p>;
-const H2 = ({ children }: { children: ReactNode }) => <h2 className="max-w-3xl text-2xl font-semibold leading-snug tracking-tight">{children}</h2>;
-const P = ({ children, className }: { children: ReactNode; className?: string }) => <p className={cn("max-w-2xl text-[17px] leading-relaxed text-zinc-700", className)}>{children}</p>;
-const Small = ({ children }: { children: ReactNode }) => <p className="max-w-2xl text-sm leading-relaxed text-zinc-500">{children}</p>;
-const Placeholder = ({ h = "h-40" }: { h?: string }) => <div className={cn("max-w-3xl rounded-xl bg-zinc-100", h)} aria-hidden />;
-
-/** One horizontal bar per row, scaled to `max`; `strong` marks the row the text refers to. */
-function Bars({ rows, max, unit, colour, soft }: { rows: { label: ReactNode; value: number; strong?: boolean }[]; max: number; unit: string; colour: string; soft: string }) {
-  return (
-    <ul className="space-y-2.5">
-      {rows.map((r, i) => (
-        <li key={i} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[15rem_1fr_3.5rem]">
-          <span className={cn("text-sm leading-tight text-zinc-700", r.strong && "font-semibold text-zinc-900")}>{r.label}</span>
-          <span className="order-3 col-span-2 h-3 overflow-hidden rounded-sm bg-zinc-100 sm:order-none sm:col-span-1" aria-hidden>
-            <span className="block h-full rounded-sm" style={{ width: `${Math.max(1, (100 * r.value) / max)}%`, background: r.strong ? colour : soft }} />
-          </span>
-          <span className={cn("text-right text-sm tabular-nums text-zinc-700", r.strong && "font-semibold text-zinc-900")}>{fmt(r.value, 1)} {unit}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Hero({ d }: { d: LegData | null }) {
   const at40 = d ? d.sensitivity_export_price.rows.filter((r) => r.discount_pct === 40).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh) : [];
@@ -165,7 +129,7 @@ function WhereItGoes({ d }: { d: LegData | null }) {
       <H2>Most of the solar arrives when neighbours don&apos;t need it</H2>
       <P>Sharing is counted per quarter-hour. The solar that isn&apos;t shared is fed in when the neighbours don&apos;t need it, mostly at the wrong time of day:</P>
       <figure className="max-w-3xl space-y-3">
-        <Bars rows={split.map((b) => ({ label: LOSS[b.name], value: b.median, strong: b === used }))} max={100} unit="%" colour={PALETTE.battery} soft={PALETTE.faint} />
+        <Bars rows={split.map((b) => ({ label: LOSS[b.name], value: b.median, strong: b === used, colour: b === used ? PALETTE.battery : PALETTE.faint }))} max={100} unit="%" />
         <figcaption className="space-y-2">
           <Small>Share of the solar fed into the grid; medians of {fmt(d.homes.communities, 0)} communities of {d.setting.homes} homes, half with solar.{allPv && <> If every home had solar, neighbours would use only {fmt(allPv.median, 0)} % in time: everyone has surplus at the same moments.</>}</Small>
           <Tags><Tag kind="modeled">modeled</Tag></Tags>
@@ -205,14 +169,7 @@ function Trust({ d }: { d: LegData | null }) {
     <section className="space-y-5">
       <H2>How far to trust it</H2>
       <P>Read the results as a careful experiment on real homes, not as a forecast for any particular community.</P>
-      <dl className="max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200">
-        {items.map(([t, body]) => (
-          <div key={t} className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
-            <dt className="font-semibold text-zinc-900">{t}</dt>
-            <dd className="leading-relaxed text-zinc-700">{body}</dd>
-          </div>
-        ))}
-      </dl>
+      <DefList items={items} />
       <Small>Every assumption and open issue is listed in the <Link href="/audit/" className="text-blue-700 hover:underline">audit</Link>.</Small>
     </section>
   );
