@@ -1,15 +1,16 @@
 // Navigation shared by the header, the page headers and the earlier study's list of detail pages.
 export type NavItem = { href: string; label: string; hint: string; short?: string };
 
-/** The menu: the community study, how the project was built, and where every number comes from. */
+/** The earlier study, named for what it is; the menu calls it "Earlier study" so the order of the two studies is clear. */
+export const DISTRICT: NavItem = { href: "/district/", label: "Six-building district", hint: "the earlier study: heating, solar, control and a warmer climate" };
+
+/** The menu: the community study, the earlier study, how the project was built, and where every number comes from. */
 export const MAIN: NavItem[] = [
   { href: "/", label: "Energy community", short: "Community", hint: "what sharing solar is worth to real heat-pump homes" },
+  { ...DISTRICT, label: "Earlier study", hint: "the six-building district: heating, solar, control and a warmer climate" },
   { href: "/methods/", label: "Methods", hint: "data, model and how the project was built" },
   { href: "/audit/", label: "Audit", hint: "where every number comes from, and its known limits" },
 ];
-
-/** The earlier study: not in the menu, reached from the home page's "Before this" section and from Methods. */
-export const DISTRICT: NavItem = { href: "/district/", label: "Six-building district", hint: "the earlier study: heating, solar, control and a warmer climate" };
 
 /** Detail pages, not in the menu: each is linked from the page it belongs to and names it in its header. */
 export const DETAILS: { parent: NavItem; items: NavItem[] }[] = [
