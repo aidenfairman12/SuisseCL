@@ -1,13 +1,21 @@
 # SuisseCL
 
-A Swiss residential district energy simulation built on CityLearn 3.3.0, with a public dashboard. It asks what a heat-pump district needs from the grid today and in a warmer climate,
-and how much smart operation can save, and it documents where every number comes from.
+What is sharing solar with neighbours worth to Swiss heat-pump homes? A simulation of local electricity communities built from 593 real heat-pump homes in canton Zurich, after an earlier study of a six-building district on CityLearn 3.3.0, with a public site that traces every number to its source.
 
-**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. All three phases (A: heating baseline, B: solar, battery and control, C: climate and cooling) were approved on 2026-11-20; the dashboard and data are frozen at that state plus the District-view scenarios added afterwards.
+**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. Phases A to C (the six-building district: heating baseline; solar, battery and control; climate and cooling) were approved on 2026-11-20, and Phase D (the energy community with real homes) on 2026-12-03 (D-063).
 
-![The SuisseCL landing page](docs/img/landing.jpg)
+![The SuisseCL home page](docs/img/landing.jpg)
 
 ## Main findings
+
+**Energy community with real homes (Phase D)**
+- **Sharing solar saves a community about 5 % of its bill, and the export price moves that most.** A community of 30 heat-pump homes, half with solar, saves 5.0 % of its net electricity bill (4.0 to 6.3 % across 400 constructed communities). 2.3 points come from the new 40 % grid-fee discount and 2.7 from the assumed gap between the retail price and the 8 Rp/kWh export price; at 4 Rp/kWh the saving is 7.6 %, at 10 Rp/kWh 3.5 %.
+- **Most shared solar arrives at the wrong time.** Neighbours use 31 % of the exported solar within the same 15 minutes; 45 % comes at the wrong time of day, 7 % on the wrong day and 16 % in the wrong season.
+- **Smart control adds little to the sharing.** Steering heat pumps toward the community adds 0.4 points beyond tariff-only steering (24 metered homes, solar assumed on 12, eight test weeks) and raises the community's highest 15-minute import by 34 %, or 11 % with a peak term.
+
+Numbers come from `docs/phases/phase_d_completion_report.md`. Imports are measured, exports are modeled (rebuilt from daily totals), prices are assumed, and communities are constructed (drawn from homes near one weather station, not one municipality). The 593 homes include 95 with solar, so the 400 communities overlap and their spread says little about a different set of homes.
+
+**Six-building district (Phases A to C)**
 - **Warming cuts heating much more than it adds cooling.** At +3 °C the district's heating electricity falls 25.8 % (70,388 to 52,258 kWh a year), while cooling adds 1,072 to 4,535 kWh a year across the low, medium and high adoption levels; solar directly covers 73 to 92 % of it. The yearly heat peak falls less than the yearly heat (10.1 % against 25.8 %).
 - **Flexibility is worth little today and about 16 % of the bill with solar, a battery and building mass.** The exact optimum saves 0.84 % with today's setup and 6.03 / 15.60 / 15.96 % in the three richer scenarios.
 - **A planner reaches about three quarters of that.** Model predictive control gets 75 to 78 % of the optimum and a simple solar rule 37 to 45 %; without a peak term the planner raises the district peak to about 155 kW against 58 to 63 kW for the thermostat, and a small peak weight brings it back to 63 to 70 kW. Learning controllers did not beat their reference.
@@ -26,7 +34,7 @@ Raw data are not in git; sources, licences and download steps are in `docs/repro
 **Reproducibility (checked from a fresh clone on 2026-11-21):** without raw data the site builds and the test suite passes (tests that need raw data skip); with the raw data `swiss/run_pipeline.sh` rebuilds every committed derived file byte for byte. The learning runs need a cluster and are not re-run. Details: `docs/reproduction.md` section 7.
 
 ## Details
-**Scope.** The work ran in three phases, each closed with a completion report in `docs/phases/`. Phase A: hourly heating baseline for six representative buildings, stock controllers and validation. Phase B: assumed rooftop solar, battery and export price, a building thermal (RC) model, scenario tariffs including day-ahead prices, a 15-minute environment, EV and energy-community scenarios, exact cost optima, reinforcement learning and model predictive control. Phase C: CH2025 climate scenarios for Kloten with heat-wave weeks, cooling in two system archetypes at three adoption levels, and the controller study repeated across the climate matrix.
+**Scope.** The work ran in four phases, each closed with a completion report in `docs/phases/`. Phase A: hourly heating baseline for six representative buildings, stock controllers and validation. Phase B: assumed rooftop solar, battery and export price, a building thermal (RC) model, scenario tariffs including day-ahead prices, a 15-minute environment, EV and energy-community scenarios, exact cost optima, reinforcement learning and model predictive control. Phase C: CH2025 climate scenarios for Kloten with heat-wave weeks, cooling in two system archetypes at three adoption levels, and the controller study repeated across the climate matrix. Phase D: local electricity communities of real HEAPO homes under the 2026 sharing rules, 15-minute exports rebuilt from daily totals and checked on measured EKZ installations, the value of sharing at zero action with export-price and discount sensitivities, and heat-pump control on metered homes with assumed solar.
 Built mainly with Claude Code agents, with ChatGPT working in parallel on the dashboard visualization, under a documented decision log; every decision, assumption and issue is recorded in `docs/decisions/`. Everything is documented for audit: sources and licences, transformations, assumptions, decisions, known limitations and validation reports (`docs/`).
 The six buildings are a **constructed composite** of representative models from two datasets (three HEAPO houses, three ETH/EKZ apartment-building heat-pump
 meters); they are not neighbours. Thermal storage is synthetic and heat timing is unvalidated.
@@ -37,7 +45,7 @@ meters); they are not neighbours. Thermal storage is synthetic and heat timing i
 | `swiss/` | Swiss simulation: `pipeline/` (raw data to canonical datasets), `models/` (heat pump), `citylearn_build/` (CityLearn dataset), `experiments/` (controllers, reward, results), `validation/`, `contract/` (data contract 1.1.0), `dashboard/` (audit-bundle builder), `tests/` |
 | `data/` | `raw/` (gitignored, licensed), `interim/`, `canonical/` (hourly and 15-minute series, `MANIFEST.sha256`) |
 | `docs/` | Project plan, decision/assumption/issue registers, source/model/experiment registries, QC and validation reports, phase completion reports, data contract |
-| `web/` | Next.js dashboard (static export); reads `web/public/bundle/*.json` (audit bundle), `sim/` and `sim_full/` (data contract 1.1.0, Phase A) and `sim_scenarios/` (Phase B and C District-view scenarios) |
+| `web/` | Next.js dashboard (static export); reads `web/public/bundle/*.json` (audit bundle; `leg.json` for the community study), `sim/` and `sim_full/` (data contract 1.1.0, Phase A) and `sim_scenarios/` (Phase B and C District-view scenarios) |
 | `my_data/` | Earlier US cooling-control experiments on CityLearn challenge datasets (legacy; see the end of this file) |
 | `CityLearn/`, `cl/` | Local CityLearn clone and virtualenv (both gitignored) |
 
@@ -62,7 +70,8 @@ cd web && npm ci && npm run dev                                         # dashbo
 ```
 
 ### Where to read first
-- `docs/phases/phase_a_completion_report.md`, `phase_b_completion_report.md`, `phase_c_completion_report.md`: what was built, what was found, limitations.
+- `docs/phases/phase_d_completion_report.md`: the energy-community study, the one the site opens on.
+- `docs/phases/phase_a_completion_report.md`, `phase_b_completion_report.md`, `phase_c_completion_report.md`: the six-building district, what was built, what was found, limitations.
 - `docs/experiments/validation_reports/`: validation, cost-bound and climate-matrix reports.
 - `docs/dashboard/data_contract_v1.md`: the simulation-to-dashboard data contract.
 - `docs/architecture.md`, `docs/reproduction.md`, `docs/decisions/decision_log.md`, `docs/decisions/issues_and_risks.md`.
