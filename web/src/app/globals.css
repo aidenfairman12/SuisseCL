@@ -143,3 +143,8 @@
 @keyframes dflow { to { stroke-dashoffset: -28; } }
 @keyframes dspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dsvg .dflow, .dsvg .dfan { animation: none !important; } }
+
+/* Home page: energy moving along the lines of the sharing ring (components/story/community-graphics.tsx) */
+@keyframes suissecl-flow { to { stroke-dashoffset: -30; } }
+.suissecl-flow { stroke-dasharray: 0.1 29.9; stroke-linecap: round; animation: suissecl-flow 1.5s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .suissecl-flow { animation: none; } }

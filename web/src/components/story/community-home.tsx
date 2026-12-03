@@ -3,7 +3,7 @@
 // swiss/pipeline/export_leg_portfolio.py; nothing is typed by hand. Registry IDs stay off this page (lint: story prose).
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DayGraphic, PriceChart } from "./community-graphics";
+import { DayGraphic, PriceChart, SharingRing } from "./community-graphics";
 import { Fold, Table, fmt } from "@/components/phase-b/shared";
 import { useBundle, useBundleFile } from "@/lib/bundle";
 import { PALETTE } from "@/lib/palette";
@@ -84,6 +84,46 @@ function Hero({ d }: { d: LegData | null }) {
   );
 }
 
+/** A point of the "how it works" list, marked with the colour of the flow it describes. */
+function Point({ colour, children }: { colour: string; children: ReactNode }) {
+  return (
+    <li className="grid grid-cols-[0.875rem_1fr] gap-3">
+      <span aria-hidden className="mt-[0.55rem] h-[3px] w-3.5 rounded-full" style={{ background: colour }} />
+      <span className="text-[15px] leading-relaxed text-zinc-700">{children}</span>
+    </li>
+  );
+}
+
+/** What a local electricity community is: the ring picture beside three short points, in the colours of its flows. */
+function HowItWorks({ d }: { d: LegData }) {
+  const shared = d.chart_mismatch.bars.find((b) => b.name === "exchanged at 15 min")?.median;
+  const ref = d.sensitivity_export_price.rows.find((r) => r.case.startsWith("reference") && r.discount_pct > 0);
+  return (
+    <section className="grid items-center gap-6 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
+      <SharingRing d={d} />
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold leading-snug text-zinc-900">How the sharing works</h2>
+        <p className="text-[15px] leading-relaxed text-zinc-600">
+          No cable runs between the houses. Every home stays on the public grid; a local electricity community only changes how each quarter-hour is counted and billed.
+        </p>
+        <ul className="space-y-3">
+          <Point colour={PALETTE.solar}>Homes with solar feed what they don&apos;t use into the grid.</Point>
+          <Point colour={PALETTE.battery}>
+            Whatever neighbours draw in the same quarter-hour counts as shared: over a year, {shared != null ? `${fmt(shared, 0)} %` : "a part"} of the solar fed in. They buy it from each other{ref ? `, with ${ref.discount_pct} % off the grid-use fee` : ""}.
+          </Point>
+          <Point colour={PALETTE.grid}>
+            The rest goes through the utility as before: leftover solar is sold at the export price, and the remaining demand is bought at the normal tariff. Neighbours&apos; solar covers {fmt(d.headline.exchange_pct_of_imports.value, 1)} % of what the community draws.
+          </Point>
+        </ul>
+        <p className="text-sm leading-relaxed text-zinc-500">
+          One community of {d.setting.homes} homes, {fmt(d.setting.homes * d.setting.pv_share, 0)} with solar. The ring at its centre splits the solar fed in over a year: shared in teal, sold in yellow; medians of {fmt(d.homes.communities, 0)} communities.
+        </p>
+        <Tags><Tag kind="modeled">modeled exports and sharing</Tag><Tag kind="assumed">assumed prices</Tag></Tags>
+      </div>
+    </section>
+  );
+}
+
 function PriceFigure({ d }: { d: LegData | null }) {
   if (!d) return <Placeholder h="h-56" />;
   const at40 = d.sensitivity_export_price.rows.filter((r) => r.discount_pct === 40).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh);
@@ -122,8 +162,8 @@ function WhereItGoes({ d }: { d: LegData | null }) {
   const split = bars.filter((b) => LOSS[b.name]);
   return (
     <section className="space-y-6">
-      <H2>Most of the shared solar arrives when neighbours don&apos;t need it</H2>
-      {used && <P>Of the solar the homes feed into the grid, neighbours use {fmt(used.median, 0)} % within the same 15 minutes, the interval the rules count in. The rest is fed in when they don&apos;t need it:</P>}
+      <H2>Most of the solar arrives when neighbours don&apos;t need it</H2>
+      <P>Sharing is counted per quarter-hour. The solar that isn&apos;t shared is fed in when the neighbours don&apos;t need it, mostly at the wrong time of day:</P>
       <figure className="max-w-3xl space-y-3">
         <Bars rows={split.map((b) => ({ label: LOSS[b.name], value: b.median, strong: b === used }))} max={100} unit="%" colour={PALETTE.battery} soft={PALETTE.faint} />
         <figcaption className="space-y-2">
@@ -252,7 +292,7 @@ export function CommunityHome() {
         <Hero d={d} />
         {error ? <p className="text-sm text-destructive">Could not load the results: {error}</p> : (
           <>
-            {d ? <DayGraphic d={d} /> : <Placeholder h="h-96" />}
+            {d ? <><HowItWorks d={d} /><DayGraphic d={d} /></> : <Placeholder h="h-96" />}
             <PriceFigure d={d} />
           </>
         )}

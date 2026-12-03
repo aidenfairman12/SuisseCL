@@ -46,34 +46,105 @@ function solarFlags(n: number, k: number) {
   return Array.from({ length: n }, (_, i) => on.has(i));
 }
 
-function House({ x, solar, tall }: { x: number; solar: boolean; tall: number }) {
-  const top = 3 - tall, eave = 13 - tall;
+/** One home, drawn upright and centred on (cx, cy): a house with its heat pump (orange) and, for half of them, a solar roof. */
+function HouseIcon({ cx, cy, solar }: { cx: number; cy: number; solar: boolean }) {
   return (
-    <g transform={`translate(${x} 0)`}>
-      <rect x={4} y={eave} width={20} height={26 - eave} fill="#fff" stroke="#c9c9cf" strokeWidth={1} />
-      <polygon points={`2,${eave + 1} 14,${top} 26,${eave + 1}`} fill="#e4e4e7" stroke="#c9c9cf" strokeWidth={1} strokeLinejoin="round" />
-      {solar && <polygon points={`${17.4},${top + 3.2} ${23},${eave - 1.6} ${21.6},${eave + 0.2} ${16},${top + 5}`} fill={SOLAR} />}
-      <rect x={12} y={19} width={4} height={7} fill="#d4d4d8" />
-      <rect x={24.5} y={21.5} width={4} height={4.5} fill={HEAT} />
+    <g>
+      <rect x={cx - 9} y={cy - 3} width={18} height={14} rx={1} fill="#fff" stroke="#b9b9c0" strokeWidth={1} />
+      <polygon points={`${cx - 11.5},${cy - 2} ${cx},${cy - 12.5} ${cx + 11.5},${cy - 2}`} fill="#e7e7ea" stroke="#b9b9c0" strokeWidth={1} strokeLinejoin="round" />
+      {solar && <polygon points={`${cx + 1.6},${cy - 10.4} ${cx + 9.6},${cy - 3.2} ${cx + 7.4},${cy - 1.2} ${cx - 0.6},${cy - 8.4}`} fill={SOLAR} />}
+      <rect x={cx - 2} y={cy + 4} width={4} height={7} fill="#d4d4d8" />
+      <rect x={cx + 10} y={cy + 5.5} width={4.5} height={5.5} rx={0.5} fill={HEAT} />
     </g>
   );
 }
 
-function Street({ homes, withSolar }: { homes: number; withSolar: number }) {
+/** How a local electricity community works: homes around the local grid; solar flows in, the shared part flows out to neighbours,
+ *  the rest is sold to and bought from the utility. The donut splits the solar fed in over a year. */
+function RingSvg({ d, vertical, className }: { d: LegData; vertical: boolean; className: string }) {
+  const homes = d.setting.homes, withSolar = Math.round(homes * d.setting.pv_share);
   const flags = solarFlags(homes, withSolar);
-  const cell = 30;
-  const row = (from: number, to: number, className: string) => (
-    <svg viewBox={`0 -6 ${(to - from) * cell} 33`} className={className} aria-hidden>
-      <line x1={0} y1={26.5} x2={(to - from) * cell} y2={26.5} stroke="#c9c9cf" strokeWidth={1} />
-      {flags.slice(from, to).map((s, i) => <House key={i} x={i * cell} solar={s} tall={[0, 2, 1, 3, 0, 1][(from + i) % 6]} />)}
+  const shared = d.chart_mismatch.bars.find((b) => b.name === "exchanged at 15 min")?.median ?? 0;
+  const RH = 168, IN = 66, OUT = RH - 22, SCALE = 1.22;
+  // Wide screens: the utility sits to the right of the ring; phones: below it, so the ring can use the full width.
+  const C = vertical ? { x: 214, y: 210 } : { x: 212, y: 214 };
+  const W = vertical ? 428 : 600, H = vertical ? 566 : 428;
+  const gapDeg = vertical ? 90 : 0;
+  const ang = (k: number) => ((gapDeg + 12 + (k * 336) / (homes - 1)) * Math.PI) / 180;
+  const at = (a: number, r: number) => ({ x: C.x + r * Math.cos(a), y: C.y + r * Math.sin(a) });
+  const arc = (r: number, a0: number, a1: number) => {
+    const p0 = at(a0, r), p1 = at(a1, r);
+    return `M${p0.x.toFixed(2)},${p0.y.toFixed(2)} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1.x.toFixed(2)},${p1.y.toFixed(2)}`;
+  };
+  const top = -Math.PI / 2, cut = top + (2 * Math.PI * shared) / 100, gap = 0.06;
+  const box = vertical ? { x: C.x - 42, y: 500, w: 84, h: 46 } : { x: 486, y: C.y - 23, w: 84, h: 46 };
+  // the two lines to the utility: sold (solar, outward) and bought (grid, inward), 6 px either side of the axis
+  const o = (side: number) => (vertical ? { x: C.x + side * 6, y: 0 } : { x: 0, y: C.y + side * 6 });
+  const sold = vertical ? { x1: o(-1).x, y1: C.y + IN, x2: o(-1).x, y2: box.y } : { x1: C.x + IN, y1: o(-1).y, x2: box.x, y2: o(-1).y };
+  const bought = vertical ? { x1: o(1).x, y1: box.y, x2: o(1).x, y2: C.y + IN } : { x1: box.x, y1: o(1).y, x2: C.x + IN, y2: o(1).y };
+  const mid = vertical ? (C.y + RH + 18 + box.y) / 2 : 0;
+  const pill = (a: number, text: string, colour: string, ink: string) => {
+    const p = at(a, 104), w = text.length * 7 + 22;
+    return (
+      <g>
+        <rect x={p.x - w / 2} y={p.y - 13} width={w} height={26} rx={13} fill="#fff" stroke={colour} strokeWidth={1.5} />
+        <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} fill={ink}>{text}</text>
+      </g>
+    );
+  };
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img"
+      aria-label={`${homes} homes around the local grid, ${withSolar} with solar. Solar flows into the grid; ${fmt(shared, 0)} % of it is used by neighbours in the same quarter-hour, the rest is sold to the utility.`}>
+      <circle cx={C.x} cy={C.y} r={RH + 34} fill="#f6f6f7" />
+      {flags.map((solar, k) => {
+        const a = ang(k), p0 = at(a, OUT), p1 = at(a, IN);
+        const [from, to] = solar ? [p0, p1] : [p1, p0];
+        return (
+          <g key={k}>
+            <line x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y} stroke="#e6e6e9" strokeWidth={1.2} />
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={solar ? SOLAR : SHARED} strokeWidth={3.2}
+              className="suissecl-flow" style={{ animationDelay: `${-((k * 7) % 13) * 0.19}s` }} />
+          </g>
+        );
+      })}
+      {[sold, bought].map((l, i) => <line key={`b${i}`} {...l} stroke="#e6e6e9" strokeWidth={1.2} />)}
+      <line {...sold} stroke={SOLAR} strokeWidth={3.2} className="suissecl-flow" />
+      <line {...bought} stroke={DRAWN} strokeWidth={3.2} className="suissecl-flow" />
+      {vertical ? (
+        <>
+          <text x={C.x - 16} y={mid + 4} textAnchor="end" fontSize={13} fill={MUTED}>sold</text>
+          <text x={C.x + 16} y={mid + 4} textAnchor="start" fontSize={13} fill={MUTED}>bought</text>
+        </>
+      ) : (
+        <>
+          <text x={443} y={C.y - 15} textAnchor="middle" fontSize={12.5} fill={MUTED}>sold</text>
+          <text x={443} y={C.y + 27} textAnchor="middle" fontSize={12.5} fill={MUTED}>bought</text>
+        </>
+      )}
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={12} fill="#fff" stroke="#c9c9cf" strokeWidth={1} />
+      <text x={box.x + box.w / 2} y={box.y + box.h / 2 + 5} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>utility</text>
+      <path d={arc(50, top + gap / 2, cut - gap / 2)} fill="none" stroke={SHARED} strokeWidth={12} strokeLinecap="round" />
+      <path d={arc(50, cut + gap / 2, top + 2 * Math.PI - gap / 2)} fill="none" stroke={SOLAR_FILL} strokeWidth={12} strokeLinecap="round" />
+      <circle cx={C.x} cy={C.y} r={39} fill="#fff" />
+      <text x={C.x} y={C.y - 2} textAnchor="middle" fontSize={13.5} fontWeight={600} fill={INK}>local</text>
+      <text x={C.x} y={C.y + 14} textAnchor="middle" fontSize={13.5} fontWeight={600} fill={INK}>grid</text>
+      {pill((top + cut) / 2, `${fmt(shared, 0)} % shared`, SHARED, "#0f5f57")}
+      {pill((cut + top + 2 * Math.PI) / 2, `${fmt(100 - shared, 0)} % sold`, SOLAR, "#7a5304")}
+      {flags.map((solar, k) => {
+        const p = at(ang(k), RH);
+        return <g key={k} transform={`translate(${p.x.toFixed(2)} ${(p.y + 1).toFixed(2)}) scale(${SCALE})`}><HouseIcon cx={0} cy={0} solar={solar} /></g>;
+      })}
     </svg>
   );
-  const half = Math.ceil(homes / 2);
+}
+
+/** The ring, laid out wide on larger screens and tall on phones. */
+export function SharingRing({ d }: { d: LegData }) {
   return (
-    <>
-      {row(0, homes, "hidden h-auto w-full sm:block")}
-      <div className="space-y-1 sm:hidden">{row(0, half, "block h-auto w-full")}{row(half, homes, "block h-auto w-full")}</div>
-    </>
+    <div>
+      <RingSvg d={d} vertical={false} className="hidden h-auto w-full sm:block" />
+      <RingSvg d={d} vertical className="mx-auto block h-auto w-full max-w-[26rem] sm:hidden" />
+    </div>
   );
 }
 
@@ -196,7 +267,6 @@ export function DayGraphic({ d }: { d: LegData }) {
           One community of {d.setting.homes} heat-pump homes, {withSolar} of them with solar. In summer they feed in far more at midday than their neighbours draw; in winter they draw far more than the sun gives. Only the overlap, in teal, is shared.
         </p>
       </figcaption>
-      <div className="pt-1"><Street homes={d.setting.homes} withSolar={withSolar} /></div>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
         <DayPanel name="summer" s={summer} step={c.step_minutes} yMax={yMax} labels shown={shown} />
         <DayPanel name="winter" s={winter} step={c.step_minutes} yMax={yMax} labels={false} shown={shown} />
