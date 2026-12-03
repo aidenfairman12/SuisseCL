@@ -27,18 +27,28 @@ function ekz2026Range(d: LegData): [number, number] | null {
   return s.length ? [Math.min(...s), Math.max(...s)] : null;
 }
 
+/** The all-2026 case at the reference discount: EKZ's 2026 tariff (standard grid product) and 2026 payment, rows for the two last-quarter cases. */
+export function all2026(d: LegData) {
+  const rows = (d.prices_2026?.rows ?? []).filter((r) => r.tariff.startsWith("2026 tariff, grid 400ST") && r.export.startsWith("EKZ 2026") && r.discount_pct === 40);
+  const ref = (d.prices_2026?.rows ?? []).find((r) => r.tariff === "2023 tariff" && r.export.includes("headline") && r.discount_pct === 40);
+  if (!rows.length || !ref) return null;
+  const s = rows.map((r) => r.saving_pct_of_net_bill[1]), g = rows.map((r) => r.gain_chf_per_year[1]), b = rows.map((r) => r.net_bill_chf_per_year[1]);
+  return { saving: [Math.min(...s), Math.max(...s)] as [number, number], gain: [Math.min(...g), Math.max(...g)] as [number, number],
+           bill: [Math.min(...b), Math.max(...b)] as [number, number], refGain: ref.gain_chf_per_year[1], refBill: ref.net_bill_chf_per_year[1] };
+}
+
 function Hero({ d }: { d: LegData | null }) {
   const at40 = d ? d.sensitivity_export_price.rows.filter((r) => r.discount_pct === 40).sort((a, b) => a.export_rp_kwh - b.export_rp_kwh) : [];
-  const [lo, hi] = [at40[0], at40[at40.length - 1]];
-  const r26 = d ? ekz2026Range(d) : null;
+  const lo = at40[0];
+  const a26 = d ? all2026(d) : null;
   return (
     <section className="space-y-6 pt-4">
       <h1 className="max-w-3xl text-[2rem] font-semibold leading-[1.15] tracking-tight sm:text-[2.6rem]">What is sharing solar with neighbours worth to heat-pump homes?</h1>
       {!d || !lo ? <Placeholder h="h-24" /> : (
         <>
           <p className="max-w-3xl text-xl leading-snug text-zinc-900 sm:text-2xl">
-            About {fmt(d.headline.saving_pct_of_net_bill.value, 0)} % of the electricity bill{r26 && <>, or {fmt(r26[0], 1)} to {fmt(r26[1], 1)} % with EKZ&apos;s 2026 payment for exported solar</>}.
-            {" "}Across export prices from {lo.export_rp_kwh} to {hi.export_rp_kwh} Rp/kWh, it runs from {fmt(lo.saving_pct_of_net_bill[1], 1)} % down to {fmt(hi.saving_pct_of_net_bill[1], 1)} %.
+            About {fmt(d.headline.saving_pct_of_net_bill.value, 0)} % of the electricity bill at EKZ&apos;s 2023 tariff.
+            {a26 && <> At its 2026 prices it is {fmt(a26.saving[0], 1)} to {fmt(a26.saving[1], 1)} %: about the same in francs, of a larger bill.</>}
           </p>
           <P>
             I simulated {fmt(d.homes.communities, 0)} local electricity communities of {d.setting.homes} homes each, drawn from {fmt(d.homes.total, 0)} real heat-pump homes in canton Zurich ({fmt(d.homes.with_pv, 0)} of them with solar), in {d.chart_day_profile.step_minutes}-minute steps over 2023, under the sharing rules in force since January 2026.
@@ -106,6 +116,7 @@ function PriceFigure({ d }: { d: LegData | null }) {
   const h = d.headline;
   const e26 = d.sensitivity_export_price.ekz_2026, r26 = ekz2026Range(d);
   const w26 = (e26?.rows ?? []).filter((r) => r.discount_pct === 40).map((r) => r.export_weighted_rp_kwh[1]);
+  const a26 = all2026(d);
   return (
     <figure className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6">
       <figcaption className="max-w-3xl text-lg font-semibold leading-snug text-zinc-900">What moves the saving: the price paid for exported solar</figcaption>
@@ -120,6 +131,12 @@ function PriceFigure({ d }: { d: LegData | null }) {
             <p>
               The grey strip is what EKZ pays in 2026: the market price of each quarter, but at least the minimum. Over the year&apos;s exports that averages {fmt(Math.min(...w26), 1)} to {fmt(Math.max(...w26), 1)} Rp/kWh,
               depending on the last quarter&apos;s price, which is published in {monthYear(e26.q4_published)}. The saving there is {fmt(r26[0], 1)} to {fmt(r26[1], 1)} %.
+            </p>
+          )}
+          {a26 && (
+            <p>
+              The chart prices what the homes draw with EKZ&apos;s 2023 tariff. With its 2026 tariff as well, the community saves about as many francs ({fmt(a26.gain[0], 0)} to {fmt(a26.gain[1], 0)} CHF a year against {fmt(a26.refGain, 0)} CHF),
+              but its bill is about {fmt(100 * (a26.bill[0] / a26.refBill - 1), 0)} % higher, because heat-pump homes draw most in winter, when the 2026 energy price is highest. The saving is then {fmt(a26.saving[0], 1)} to {fmt(a26.saving[1], 1)} % of the bill.
             </p>
           )}
           <p>
@@ -218,7 +235,7 @@ function Trust({ d }: { d: LegData | null }) {
   const items: [string, ReactNode][] = [
     ["The communities are constructed.", <>Members are drawn from homes near the same weather station, not from one municipality as the rules require.</>],
     ["Exports are modeled.", <>The homes report their solar exports only as daily totals. I spread each day&apos;s total over the quarter-hours with a solar model and checked the method on installations with measured 15-minute exports: the community&apos;s yearly exchange came out within a few percent.</>],
-    ["Prices are assumptions.", <>The tariff is EKZ&apos;s standard tariff of 2023, and the price neighbours pay each other is assumed. The export price is checked against what EKZ pays in 2026; the chart at the top shows how far it moves the result.</>],
+    ["Prices are assumptions.", <>The headline prices what the homes draw with EKZ&apos;s standard tariff of 2023 and assumes an export price; the price neighbours pay each other is assumed too. At EKZ&apos;s actual 2026 tariff and export payment the saving in francs is about the same and the share of the bill smaller, as the chart at the top shows.</>],
     ["The solar side is small.", u && all && st.length === 2
       ? <>All shared solar comes from {fmt(d.homes.with_pv, 0)} homes, so the result could hinge on which homes happen to be in the data. I resampled the homes {fmt(u.replicates, 0)} times and rebuilt the communities each time: the median saving stayed between {fmt(all.saving_interval_90[0], 1)} and {fmt(all.saving_interval_90[1], 1)} % in nine runs out of ten. The two weather-station areas differ: {fmt(st[0], 1)} and {fmt(st[1], 1)} %.</>
       : <>All shared solar comes from {fmt(d.homes.with_pv, 0)} homes. Each community draws its {fmt(d.setting.homes * d.setting.pv_share, 0)} solar homes from the same {pools.join(" or ")}, so the {fmt(d.homes.communities, 0)} communities overlap a lot.</>],
@@ -280,6 +297,7 @@ function Details({ d }: { d: LegData | null }) {
   const three = gap?.rows.find((r) => r.kind === "composite" && r.members > 1);
   const realHour = gap?.rows.find((r) => r.kind === "real homes" && r.case.includes("half") && r.step === "hour");
   const step15 = gap?.path_a[gap.path_a.length - 1];
+  const topDisc = Math.max(...d.sensitivity_export_price.rows.map((r) => r.discount_pct));
   return (
     <Fold title="All the numbers behind this page">
       <div className="space-y-5">
@@ -303,6 +321,22 @@ function Details({ d }: { d: LegData | null }) {
             <Small>
               EKZ pays {e26.rows[0].quarterly_rp_kwh.slice(0, 3).map((v) => fmt(v, 2)).join(", ")} Rp/kWh for the first three quarters; the last quarter&apos;s price is published in {monthYear(e26.q4_published)}.
               {shared.length > 0 && <> The solar shared between neighbours would have earned {fmt(Math.min(...shared), 1)} to {fmt(Math.max(...shared), 1)} Rp/kWh, more than the average export, because the payment is highest in winter, when a larger part of the sharing happens; so these savings sit a little below the line of the chart.</>}
+            </Small>
+          </div>
+        )}
+        {d.prices_2026 && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">At EKZ&apos;s 2023 tariff and its 2026 prices</p>
+            <Table minWidth={680} head={["Tariff for what the homes draw", "Export price", "Saving, % of the bill", "Saving, CHF a year", "Community net bill, CHF a year"]}
+              rows={d.prices_2026.rows.filter((r) => r.discount_pct === topDisc).map((r) => [
+                r.tariff.replace(", grid 400ST", ", standard grid tariff").replace(", grid 400WP", ", heat-pump grid tariff"),
+                r.export.replace("EKZ 2026, ", "EKZ 2026 payment, ").replace(" (headline)", ""),
+                pct(r.saving_pct_of_net_bill), fmt(r.gain_chf_per_year[1], 0), fmt(r.net_bill_chf_per_year[1], 0),
+              ])} />
+            <Small>
+              Whole community of {d.setting.homes} homes, {topDisc} % grid-fee discount, medians. EKZ&apos;s 2026 energy price is {fmt(d.prices_2026.tariff_2026_rp_kwh.energy_by_quarter[0], 2)} Rp/kWh from October to March and {fmt(d.prices_2026.tariff_2026_rp_kwh.energy_by_quarter[1], 2)} Rp/kWh from April to September,
+              with a grid tariff of {fmt(d.prices_2026.tariff_2026_rp_kwh.grid["400ST"], 2)} Rp/kWh at all hours; the 2023 tariff had {d.prices_2026.tariff_2023_rp_kwh.energy_low_high.map((v) => fmt(v, 2)).join(" and ")} Rp/kWh for energy and {d.prices_2026.tariff_2023_rp_kwh.grid_low_high.map((v) => fmt(v, 2)).join(" and ")} Rp/kWh for the grid in low and high tariff hours.
+              Surcharges, paid on every kWh with or without a community, are left out of the bill; counting them, the 2026 saving is {d.prices_2026.with_surcharges_400ST_40pct.map((r) => fmt(r.saving_pct_of_bill_with_surcharges[1], 1)).sort().join(" to ")} %.
             </Small>
           </div>
         )}

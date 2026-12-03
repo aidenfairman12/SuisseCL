@@ -2020,6 +2020,1015 @@
   },
   "note": "one battery per community, charged only from the community surplus of a 15-minute interval and discharged only into its deficit (StromVV art. 19h para 4, 19e para 4); greedy rule; export price 8 Rp/kWh, discount 40 %; break-even = battery price per kWh of usable capacity that the yearly value pays back over 15 years at 3 %, no running costs, replacement or degradation (A-075)"
  },
+ "prices_2026": {
+  "label": "assumed prices (EKZ 2026 tariff and payment; Q4 2026 payment as two stated cases); exports modeled, draws measured",
+  "percentiles": "5th, 50th, 95th",
+  "rows": [
+   {
+    "tariff": "2023 tariff",
+    "export": "8 Rp/kWh (headline)",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     4.02,
+     4.99,
+     6.26
+    ],
+    "gain_chf_per_year": [
+     1437.0,
+     1751.0,
+     2195.0
+    ],
+    "net_bill_chf_per_year": [
+     28853.0,
+     35030.0,
+     43011.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.77,
+     5.81,
+     5.84
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     30.0,
+     36.0,
+     44.0
+    ],
+    "buyer_chf_per_year": [
+     63.0,
+     80.0,
+     105.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "8 Rp/kWh (headline)",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     3.09,
+     3.83,
+     4.81
+    ],
+    "gain_chf_per_year": [
+     1104.0,
+     1345.0,
+     1686.0
+    ],
+    "net_bill_chf_per_year": [
+     28853.0,
+     35030.0,
+     43011.0
+    ],
+    "value_per_shared_kwh_rp": [
+     4.43,
+     4.46,
+     4.48
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     26.0,
+     32.0,
+     38.0
+    ],
+    "buyer_chf_per_year": [
+     45.0,
+     58.0,
+     76.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "8 Rp/kWh (headline)",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     2.16,
+     2.68,
+     3.36
+    ],
+    "gain_chf_per_year": [
+     772.0,
+     940.0,
+     1178.0
+    ],
+    "net_bill_chf_per_year": [
+     28853.0,
+     35030.0,
+     43011.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.1,
+     3.12,
+     3.13
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     23.0,
+     27.0,
+     32.0
+    ],
+    "buyer_chf_per_year": [
+     28.0,
+     35.0,
+     46.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     4.25,
+     5.23,
+     6.49
+    ],
+    "gain_chf_per_year": [
+     1530.0,
+     1853.0,
+     2327.0
+    ],
+    "net_bill_chf_per_year": [
+     29413.0,
+     35521.0,
+     43513.0
+    ],
+    "value_per_shared_kwh_rp": [
+     6.09,
+     6.15,
+     6.22
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     32.0,
+     39.0,
+     47.0
+    ],
+    "buyer_chf_per_year": [
+     67.0,
+     85.0,
+     111.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     3.33,
+     4.09,
+     5.06
+    ],
+    "gain_chf_per_year": [
+     1193.0,
+     1448.0,
+     1818.0
+    ],
+    "net_bill_chf_per_year": [
+     29413.0,
+     35521.0,
+     43513.0
+    ],
+    "value_per_shared_kwh_rp": [
+     4.75,
+     4.81,
+     4.87
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     28.0,
+     34.0,
+     41.0
+    ],
+    "buyer_chf_per_year": [
+     49.0,
+     62.0,
+     81.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     2.41,
+     2.94,
+     3.63
+    ],
+    "gain_chf_per_year": [
+     860.0,
+     1043.0,
+     1307.0
+    ],
+    "net_bill_chf_per_year": [
+     29413.0,
+     35521.0,
+     43513.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.4,
+     3.46,
+     3.52
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     25.0,
+     30.0,
+     36.0
+    ],
+    "buyer_chf_per_year": [
+     31.0,
+     40.0,
+     52.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     3.9,
+     4.77,
+     5.9
+    ],
+    "gain_chf_per_year": [
+     1372.0,
+     1668.0,
+     2095.0
+    ],
+    "net_bill_chf_per_year": [
+     28978.0,
+     35194.0,
+     43265.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.42,
+     5.55,
+     5.68
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     23.0,
+     30.0,
+     38.0
+    ],
+    "buyer_chf_per_year": [
+     64.0,
+     82.0,
+     107.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.98,
+     3.61,
+     4.45
+    ],
+    "gain_chf_per_year": [
+     1040.0,
+     1264.0,
+     1588.0
+    ],
+    "net_bill_chf_per_year": [
+     28978.0,
+     35194.0,
+     43265.0
+    ],
+    "value_per_shared_kwh_rp": [
+     4.08,
+     4.2,
+     4.34
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     20.0,
+     25.0,
+     31.0
+    ],
+    "buyer_chf_per_year": [
+     47.0,
+     59.0,
+     77.0
+    ]
+   },
+   {
+    "tariff": "2023 tariff",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     2.05,
+     2.46,
+     3.02
+    ],
+    "gain_chf_per_year": [
+     707.0,
+     854.0,
+     1088.0
+    ],
+    "net_bill_chf_per_year": [
+     28978.0,
+     35194.0,
+     43265.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.74,
+     2.86,
+     2.99
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     17.0,
+     21.0,
+     25.0
+    ],
+    "buyer_chf_per_year": [
+     29.0,
+     37.0,
+     48.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "8 Rp/kWh",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     3.06,
+     3.83,
+     4.75
+    ],
+    "gain_chf_per_year": [
+     1388.0,
+     1714.0,
+     2100.0
+    ],
+    "net_bill_chf_per_year": [
+     37308.0,
+     44672.0,
+     54154.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.46,
+     5.65,
+     5.82
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     33.0,
+     40.0,
+     50.0
+    ],
+    "buyer_chf_per_year": [
+     57.0,
+     73.0,
+     95.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "8 Rp/kWh",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.18,
+     2.75,
+     3.42
+    ],
+    "gain_chf_per_year": [
+     994.0,
+     1230.0,
+     1505.0
+    ],
+    "net_bill_chf_per_year": [
+     37308.0,
+     44672.0,
+     54154.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.87,
+     4.06,
+     4.23
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     29.0,
+     35.0,
+     43.0
+    ],
+    "buyer_chf_per_year": [
+     36.0,
+     47.0,
+     60.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "8 Rp/kWh",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     1.3,
+     1.67,
+     2.11
+    ],
+    "gain_chf_per_year": [
+     599.0,
+     750.0,
+     916.0
+    ],
+    "net_bill_chf_per_year": [
+     37308.0,
+     44672.0,
+     54154.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.28,
+     2.47,
+     2.64
+    ],
+    "export_weighted_rp_kwh": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "pv_home_chf_per_year": [
+     24.0,
+     30.0,
+     36.0
+    ],
+    "buyer_chf_per_year": [
+     15.0,
+     20.0,
+     26.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     3.23,
+     4.02,
+     4.94
+    ],
+    "gain_chf_per_year": [
+     1482.0,
+     1815.0,
+     2232.0
+    ],
+    "net_bill_chf_per_year": [
+     37918.0,
+     45164.0,
+     54656.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.84,
+     6.0,
+     6.14
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     37.0,
+     45.0,
+     54.0
+    ],
+    "buyer_chf_per_year": [
+     60.0,
+     76.0,
+     99.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.38,
+     2.95,
+     3.64
+    ],
+    "gain_chf_per_year": [
+     1089.0,
+     1337.0,
+     1640.0
+    ],
+    "net_bill_chf_per_year": [
+     37918.0,
+     45164.0,
+     54656.0
+    ],
+    "value_per_shared_kwh_rp": [
+     4.25,
+     4.41,
+     4.55
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     32.0,
+     39.0,
+     47.0
+    ],
+    "buyer_chf_per_year": [
+     39.0,
+     49.0,
+     64.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     1.5,
+     1.89,
+     2.32
+    ],
+    "gain_chf_per_year": [
+     694.0,
+     853.0,
+     1048.0
+    ],
+    "net_bill_chf_per_year": [
+     37918.0,
+     45164.0,
+     54656.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.66,
+     2.82,
+     2.96
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     28.0,
+     34.0,
+     41.0
+    ],
+    "buyer_chf_per_year": [
+     18.0,
+     23.0,
+     30.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     2.95,
+     3.64,
+     4.48
+    ],
+    "gain_chf_per_year": [
+     1339.0,
+     1627.0,
+     2020.0
+    ],
+    "net_bill_chf_per_year": [
+     37438.0,
+     44807.0,
+     54408.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.32,
+     5.39,
+     5.46
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     30.0,
+     37.0,
+     45.0
+    ],
+    "buyer_chf_per_year": [
+     56.0,
+     71.0,
+     93.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.07,
+     2.57,
+     3.16
+    ],
+    "gain_chf_per_year": [
+     943.0,
+     1149.0,
+     1418.0
+    ],
+    "net_bill_chf_per_year": [
+     37438.0,
+     44807.0,
+     54408.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.73,
+     3.8,
+     3.87
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     26.0,
+     32.0,
+     37.0
+    ],
+    "buyer_chf_per_year": [
+     35.0,
+     45.0,
+     58.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400ST",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     1.2,
+     1.49,
+     1.84
+    ],
+    "gain_chf_per_year": [
+     549.0,
+     672.0,
+     820.0
+    ],
+    "net_bill_chf_per_year": [
+     37438.0,
+     44807.0,
+     54408.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.14,
+     2.21,
+     2.28
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     22.0,
+     26.0,
+     31.0
+    ],
+    "buyer_chf_per_year": [
+     14.0,
+     18.0,
+     24.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     3.17,
+     3.96,
+     4.91
+    ],
+    "gain_chf_per_year": [
+     1334.0,
+     1634.0,
+     2009.0
+    ],
+    "net_bill_chf_per_year": [
+     34362.0,
+     41234.0,
+     50053.0
+    ],
+    "value_per_shared_kwh_rp": [
+     5.24,
+     5.4,
+     5.54
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     35.0,
+     43.0,
+     51.0
+    ],
+    "buyer_chf_per_year": [
+     52.0,
+     66.0,
+     86.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.41,
+     3.02,
+     3.72
+    ],
+    "gain_chf_per_year": [
+     1015.0,
+     1245.0,
+     1528.0
+    ],
+    "net_bill_chf_per_year": [
+     34362.0,
+     41234.0,
+     50053.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.95,
+     4.11,
+     4.25
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     31.0,
+     38.0,
+     45.0
+    ],
+    "buyer_chf_per_year": [
+     35.0,
+     44.0,
+     58.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the minimum",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     1.64,
+     2.07,
+     2.56
+    ],
+    "gain_chf_per_year": [
+     694.0,
+     853.0,
+     1048.0
+    ],
+    "net_bill_chf_per_year": [
+     34362.0,
+     41234.0,
+     50053.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.66,
+     2.82,
+     2.96
+    ],
+    "export_weighted_rp_kwh": [
+     7.45,
+     7.5,
+     7.53
+    ],
+    "pv_home_chf_per_year": [
+     28.0,
+     34.0,
+     41.0
+    ],
+    "buyer_chf_per_year": [
+     18.0,
+     23.0,
+     30.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 40,
+    "saving_pct_of_net_bill": [
+     2.86,
+     3.55,
+     4.39
+    ],
+    "gain_chf_per_year": [
+     1189.0,
+     1447.0,
+     1794.0
+    ],
+    "net_bill_chf_per_year": [
+     33916.0,
+     40913.0,
+     49805.0
+    ],
+    "value_per_shared_kwh_rp": [
+     4.72,
+     4.79,
+     4.86
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     29.0,
+     35.0,
+     42.0
+    ],
+    "buyer_chf_per_year": [
+     48.0,
+     61.0,
+     80.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 20,
+    "saving_pct_of_net_bill": [
+     2.09,
+     2.59,
+     3.21
+    ],
+    "gain_chf_per_year": [
+     868.0,
+     1059.0,
+     1305.0
+    ],
+    "net_bill_chf_per_year": [
+     33916.0,
+     40913.0,
+     49805.0
+    ],
+    "value_per_shared_kwh_rp": [
+     3.43,
+     3.5,
+     3.57
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     26.0,
+     31.0,
+     36.0
+    ],
+    "buyer_chf_per_year": [
+     31.0,
+     40.0,
+     52.0
+    ]
+   },
+   {
+    "tariff": "2026 tariff, grid 400WP",
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "discount_pct": 0,
+    "saving_pct_of_net_bill": [
+     1.31,
+     1.64,
+     2.03
+    ],
+    "gain_chf_per_year": [
+     549.0,
+     672.0,
+     820.0
+    ],
+    "net_bill_chf_per_year": [
+     33916.0,
+     40913.0,
+     49805.0
+    ],
+    "value_per_shared_kwh_rp": [
+     2.14,
+     2.21,
+     2.28
+    ],
+    "export_weighted_rp_kwh": [
+     7.75,
+     7.85,
+     7.94
+    ],
+    "pv_home_chf_per_year": [
+     22.0,
+     26.0,
+     31.0
+    ],
+    "buyer_chf_per_year": [
+     14.0,
+     18.0,
+     24.0
+    ]
+   }
+  ],
+  "with_surcharges_400ST_40pct": [
+   {
+    "export": "EKZ 2026, Q4 at the minimum",
+    "saving_pct_of_bill_with_surcharges": [
+     2.73,
+     3.39,
+     4.13
+    ]
+   },
+   {
+    "export": "EKZ 2026, Q4 at the Q1 2026 price",
+    "saving_pct_of_bill_with_surcharges": [
+     2.5,
+     3.07,
+     3.74
+    ]
+   }
+  ],
+  "tariff_2026_rp_kwh": {
+   "energy_by_quarter": [
+    13.3,
+    9.0,
+    9.0,
+    13.3
+   ],
+   "grid": {
+    "400ST": 7.95,
+    "400F": 7.5,
+    "400WP": 6.45
+   },
+   "surcharges": 3.19
+  },
+  "tariff_2023_rp_kwh": {
+   "energy_low_high": [
+    10.35,
+    11.45
+   ],
+   "grid_low_high": [
+    4.7,
+    7.6
+   ]
+  },
+  "note": "the bill counts energy and grid use (A-068); grid 400ST for every home, 400WP as a sensitivity; internal price per quarter = midpoint of the export price and the energy price; the draws of 2023 priced as if in 2026"
+ },
  "phase_b_comparison": {
   "exchange_pct_of_imports": [
    3,

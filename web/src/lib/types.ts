@@ -339,6 +339,14 @@ export type LegData = {
     assumptions: { power_per_hour_share_of_capacity: number; round_trip_efficiency: number; years: number; interest_rate: number; annuity_factor: number };
     installed_price_reference_chf_per_kwh: Record<string, number | string>;
   };
+  /** Phase E follow-up: EKZ's 2026 household tariff and feed-in payment together, next to the 2023-tariff cases. */
+  prices_2026?: {
+    label: string; note: string; percentiles: string;
+    rows: { tariff: string; export: string; discount_pct: number; saving_pct_of_net_bill: number[]; gain_chf_per_year: number[]; net_bill_chf_per_year: number[]; value_per_shared_kwh_rp: number[]; export_weighted_rp_kwh: number[]; pv_home_chf_per_year: number[]; buyer_chf_per_year: number[] }[];
+    with_surcharges_400ST_40pct: { export: string; saving_pct_of_bill_with_surcharges: number[] }[];
+    tariff_2026_rp_kwh: { energy_by_quarter: number[]; grid: Record<string, number>; surcharges: number };
+    tariff_2023_rp_kwh: { energy_low_high: number[]; grid_low_high: number[] };
+  };
   phase_b_comparison: { exchange_pct_of_imports: number[]; saving_pct_of_net_bill: number[]; label: string; note?: string };
   /** Phase E: the exchange gap to the six-building composite, one change at a time. */
   phase_b_gap?: {

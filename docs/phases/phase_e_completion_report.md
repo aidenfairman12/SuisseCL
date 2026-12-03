@@ -31,5 +31,19 @@
 
 1. **Headline reference (E1 checkpoint): decided, D-065.** The headline keeps 8 Rp/kWh; EKZ's 2026 payment stays a labelled case beside it. The portfolio-walk stop stays as it is.
 2. **E3b (heat-pump control on the real PV homes): decided, D-066.** Not run; D5 stays on metered homes with assumed PV.
-3. **Retail tariff.** The bill still uses EKZ's standard tariff of 2023 (A-015); pricing imports with the 2026 tariff would make the bill a single year (ISS-061).
+3. **Retail tariff: done, D-067 (section 5).** The all-2026 case now sits beside the headline. Whether the headline itself moves to 2026 prices is open: D-065 kept it at the 2023 tariff and 8 Rp/kWh before this result was known.
 4. **Audit bundle and push.** Rebuild the audit bundle on a clean committed tree on the owner's machine (`PYTHONPATH=. cl/bin/python -I swiss/dashboard/build_bundle.py`, then `lint.py --check-fresh`), then push `phase-e`. Merging to `main` redeploys the site.
+
+## 5. Follow-up: EKZ's 2026 prices on both sides of the meter (D-067)
+
+On the owner's request, what the homes draw is now also priced with EKZ's 2026 household tariff (SRC-021, A-076, EXP-034, `docs/experiments/results/leg_tariff_2026.md`). The 2026 tariff has a seasonal energy price (13.30 Rp/kWh from October to March, 9.00 from April to September) and a flat grid-use price (7.95 Rp/kWh, standard product 400ST), against 10.35 / 11.45 and 4.70 / 7.60 Rp/kWh in low and high tariff hours in 2023.
+
+| Case, 40 % discount, net reconstruction (medians) | Saving, % of the net bill | Saving, CHF a year | Community net bill, CHF a year |
+|---|---|---|---|
+| 2023 tariff, 8 Rp/kWh (headline) | 4.99 | 1,751 | 35,030 |
+| 2023 tariff, EKZ 2026 payment (E1) | 4.77 to 5.23 | 1,668 to 1,853 | 35,194 to 35,521 |
+| 2026 tariff, EKZ 2026 payment | 3.64 to 4.02 | 1,627 to 1,815 | 44,807 to 45,164 |
+| 2026 tariff with the heat-pump grid product 400WP, EKZ 2026 payment | 3.55 to 3.96 | 1,447 to 1,634 | 40,913 to 41,234 |
+
+At 2026 prices the community saves about the same in francs, but its bill is about 28 % higher, because heat-pump homes draw most in winter, when the 2026 energy price is highest; the saving falls to about 4 % of the bill (3.1 to 3.4 % if the surcharges of 3.19 Rp/kWh are counted in the bill). The site's 2026 line, the price figure, the details table, the PDF summary and the README now report the all-2026 case; the headline is unchanged (D-065).
+

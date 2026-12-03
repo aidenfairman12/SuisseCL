@@ -24,7 +24,7 @@ QCSV = os.path.join(RES, 'leg_export_2026_quarters.csv')
 REPORT = os.path.join(ROOT, 'docs', 'experiments', 'results', 'leg_export_2026.md')
 SETTING = (30, 0.5)
 SUMS = ['imports_kwh', 'exports_kwh', 'x15', 'import_cost', 'pv_cons_kwh', 'pv_ce', 'pv_cn', 'pv_import_cost',
-        'buyer_cons_kwh', 'buyer_ce', 'buyer_cn', 'buyer_import_cost']
+        'buyer_cons_kwh', 'buyer_ce', 'buyer_cn', 'buyer_import_cost', 'pv_imports_kwh', 'buyer_imports_kwh']
 KEYS = ['station', 'draw', 'method']
 
 
@@ -61,7 +61,8 @@ def quarter_sums():
             s = {'imports_kwh': Dr, 'exports_kwh': F, 'x15': Xt, 'import_cost': Dr * (e + n)}
             for grp, sel in (('pv', ispv), ('buyer', ~ispv)):
                 Dg = D[sel].sum(0)
-                s.update({f'{grp}_cons_kwh': Dg * r, f'{grp}_ce': Dg * r * e, f'{grp}_cn': Dg * r * n, f'{grp}_import_cost': Dg * (e + n)})
+                s.update({f'{grp}_cons_kwh': Dg * r, f'{grp}_ce': Dg * r * e, f'{grp}_cn': Dg * r * n, f'{grp}_import_cost': Dg * (e + n),
+                          f'{grp}_imports_kwh': Dg})
             sq = {c: fp.by_quarter(v, qs) for c, v in s.items()}
             for qi in range(4):
                 rows.append({'station': st, 'draw': k, 'method': method, 'quarter': qi + 1, 'pv_homes': int(ispv.sum()),

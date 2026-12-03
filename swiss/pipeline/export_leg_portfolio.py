@@ -171,6 +171,42 @@ def phase_b_gap_block():
                     'reproduces Phase B (4,607 of 157,880 kWh); the two paths split the gap differently because the steps interact'}
 
 
+def tariff_2023_levels():
+    """Low and high levels of the 2023 tariff (DER-008, A-068), read from the canonical file."""
+    t = pd.read_csv(os.path.join(ROOT, 'data', 'canonical', 'tariff_ekz_standard_2023_hourly.csv'))
+    lv = lambda c: [round(float(v), 2) for v in sorted(t[c].unique())]
+    return {'energy_low_high': lv('energy_rp_kwh'), 'grid_low_high': lv('grid_rp_kwh')}
+
+
+def prices_2026_block():
+    """All-2026 case (D-067, A-076): the reference community with EKZ's 2026 household tariff and 2026 feed-in payment, next to the 2023-tariff
+    cases; net reconstruction. From leg_tariff_2026.py on the quarterly sums of leg_export_2026.py."""
+    from swiss.experiments import leg_export_2026 as e26
+    from swiss.experiments import leg_tariff_2026 as lt
+    from swiss.models import retail_tariff_2026 as rt
+    a = e26.arrays(pd.read_csv(e26.QCSV), 'net')
+    qq = lambda v, d=2: [round(float(np.quantile(v, p)), d) for p in (0.05, 0.5, 0.95)]
+    cs, p26 = lt.cases()
+    rows = []
+    for tariff, exp, f in cs:
+        for disc in (0.4, 0.2, 0.0):
+            r = f(a, disc)
+            rows.append({'tariff': tariff, 'export': exp, 'discount_pct': round(disc * 100), 'saving_pct_of_net_bill': qq(r.saving_pct),
+                         'gain_chf_per_year': qq(r.gain_chf, 0), 'net_bill_chf_per_year': qq(100 * r.gain_chf / r.saving_pct, 0),
+                         'value_per_shared_kwh_rp': qq(r.value_per_shared_rp), 'export_weighted_rp_kwh': qq(r.export_weighted_rp),
+                         'pv_home_chf_per_year': qq(r.pv_home_chf, 0), 'buyer_chf_per_year': qq(r.buyer_chf, 0)})
+    e = rt.energy_by_quarter()
+    with_s = [{'export': f'EKZ 2026, {k}', 'saving_pct_of_bill_with_surcharges': qq(lt.evaluate(a, v, e, rt.GRID_2026['400ST'], DISC, surcharge=rt.SURCHARGES_2026).saving_pct)}
+              for k, v in p26.items()]
+    return {'label': 'assumed prices (EKZ 2026 tariff and payment; Q4 2026 payment as two stated cases); exports modeled, draws measured',
+            'percentiles': '5th, 50th, 95th', 'rows': rows, 'with_surcharges_400ST_40pct': with_s,
+            'tariff_2026_rp_kwh': {'energy_by_quarter': [round(100 * v, 2) for v in e], 'grid': {k: round(100 * v, 2) for k, v in rt.GRID_2026.items()},
+                                   'surcharges': round(100 * rt.SURCHARGES_2026, 2)},
+            'tariff_2023_rp_kwh': tariff_2023_levels(),
+            'note': 'the bill counts energy and grid use (A-068); grid 400ST for every home, 400WP as a sensitivity; internal price per quarter = midpoint of '
+                    'the export price and the energy price; the draws of 2023 priced as if in 2026'}
+
+
 def stop_block(sav, disc_only, blk):
     r40 = {r['export_rp_kwh']: r['saving_pct_of_net_bill'][1] for r in blk['rows'] if r['discount_pct'] == 40}
     answer = (f'Sharing solar with neighbours saves a heat-pump street about {sav:.0f} % of its bill. The new grid-fee discount is a bit under half of that; '
@@ -290,6 +326,7 @@ def main():
         'sensitivity_export_price': {**export_price_block(d), 'ekz_2026': export_price_2026_block()},
         'uncertainty_homes': uncertainty_block(df),
         'battery': battery_block(),
+        'prices_2026': prices_2026_block(),
         'phase_b_comparison': {'exchange_pct_of_imports': [3, 4], 'saving_pct_of_net_bill': [0.7, 1.4], 'label': 'modeled, composite of six buildings (Phase B section 7)',
                                'note': 'kept for the record; the gap to the real-home result is decomposed in phase_b_gap (E4, ISS-058); not used in the headline'},
         'phase_b_gap': phase_b_gap_block(),
