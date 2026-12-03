@@ -26,6 +26,7 @@ SEASONS = {'summer': [6, 7, 8], 'winter': [12, 1, 2]}
 CONTROL = {'label': 'assumed (PV assigned to 12 of 24 metered heat-pump homes; heat-pump electricity modeled)',
            'saving_pct_of_bill_own_bill_planner': 7.1, 'saving_pct_of_bill_community_planner': 7.5, 'added_by_community_term_pct_points': 0.4,
            'highest_15min_import_change_pct': {'planners_without_peak_term': 34, 'with_peak_term': 11},
+           'homes': 24, 'homes_with_assumed_pv': 12, 'test_weeks': 8,
            'source': 'docs/experiments/results/leg_control.md'}
 
 
@@ -82,6 +83,19 @@ def num(v, label, unit, note=''):
     return {'value': round(float(v), 3), 'label': label, 'unit': unit, 'note': note}
 
 
+def homes_block():
+    """The real homes behind the communities (D2), counted from the drawn members so the counts match what the results use."""
+    comm = pd.read_csv(os.path.join(ROOT, 'data', 'interim', 'leg_communities.csv'))
+    n = comm.groupby(['station', 'role']).household_id.nunique()
+    by = {st: {'pv': int(n.get((st, 'pv'), 0)), 'buyer': int(n.get((st, 'buyer'), 0))} for st in sorted(comm.station.unique())}
+    pv, buyers = sum(v['pv'] for v in by.values()), sum(v['buyer'] for v in by.values())
+    ref = comm[(comm['size'] == SETTING[0]) & (comm.pv_share_asked == SETTING[1])]
+    return {'total': pv + buyers, 'with_pv': pv, 'buyers': buyers, 'by_station': by,
+            'communities': int(ref.groupby(['station', 'draw']).ngroups), 'label': 'measured',
+            'note': 'HEAPO heat-pump homes, control group only; homes with solar have clean 2023 data and exports on 300 or more days, '
+                    'buyers report no export; every community draws its members from one weather station\'s pool (docs/data/leg_household_selection.md)'}
+
+
 def day_profiles():
     z = np.load(os.path.join(ROOT, 'data', 'interim', 'leg_homes.npz'))
     pos = {int(h): i for i, h in enumerate(z['ids'])}
@@ -132,6 +146,7 @@ def main():
         'question': 'What is a local electricity community worth to heat-pump homes with solar, measured with real households instead of a six-building composite?',
         'setting': {'homes': SETTING[0], 'pv_share': SETTING[1], 'draws_per_station': 200, 'stations': ['8jB', 'Hg'],
                     'label': 'constructed: homes drawn from one weather station, not one street'},
+        'homes': homes_block(),
         'headline': {
             'text': headline_text(np.median(sav_bill), q(sav_bill), np.median(100 * (g - g0) / d.baseline_bill), np.median(100 * g0 / d.baseline_bill),
                                   np.median(ex), len(d), export_price_block(d)),

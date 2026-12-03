@@ -10,6 +10,24 @@
   ],
   "label": "constructed: homes drawn from one weather station, not one street"
  },
+ "homes": {
+  "total": 593,
+  "with_pv": 95,
+  "buyers": 498,
+  "by_station": {
+   "8jB": {
+    "pv": 46,
+    "buyer": 331
+   },
+   "Hg": {
+    "pv": 49,
+    "buyer": 167
+   }
+  },
+  "communities": 400,
+  "label": "measured",
+  "note": "HEAPO heat-pump homes, control group only; homes with solar have clean 2023 data and exports on 300 or more days, buyers report no export; every community draws its members from one weather station's pool (docs/data/leg_household_selection.md)"
+ },
  "headline": {
   "text": "A community of 30 heat-pump homes, half of them with solar, saves about 5.0 % of its net electricity bill by sharing the solar (range 4.0 to 6.3 % across 400 constructed communities; ASSUMED prices, MODELED exports). The new 40 % grid-fee discount alone accounts for 2.3 % of the bill (assumed); the other 2.7 % comes from the assumed gap between the retail and the 8 Rp/kWh export price, not from the discount; at an export price of 4 Rp the saving is 7.6 % and at 10 Rp 3.5 % (assumed). 11.5 % of the community's grid imports are covered by neighbours' solar (modeled). With ASSUMED solar on 12 of 24 metered homes, steering heat pumps to the community adds only 0.4 percentage points of the bill beyond tariff-only steering and raises the community's highest 15-minute import by 34 %, or 11 % with a peak term.",
   "verdict_vs_phase_b": "not compared: the difference to the Phase B composite is unexplained (ISS-058); absolute numbers only",
@@ -68,6 +86,9 @@
     "planners_without_peak_term": 34,
     "with_peak_term": 11
    },
+   "homes": 24,
+   "homes_with_assumed_pv": 12,
+   "test_weeks": 8,
    "source": "docs/experiments/results/leg_control.md"
   }
  },
