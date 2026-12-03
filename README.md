@@ -2,7 +2,7 @@
 
 What is sharing solar with neighbours worth to Swiss heat-pump homes? A simulation of local electricity communities built from 593 real heat-pump homes in canton Zurich, after an earlier study of a six-building district on CityLearn 3.3.0, with a public site that traces every number to its source.
 
-**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. Phases A to C (the six-building district: heating baseline; solar, battery and control; climate and cooling) were approved on 2026-11-20, and Phase D (the energy community with real homes) on 2026-12-03 (D-063). Phase E (the 2026 export price, uncertainty from the homes, a shared battery, the gap to the composite, site and summary) is done and awaits the gate.
+**Live:** https://suisse-cl.vercel.app/ · **Status:** complete. Phases A to C (the six-building district: heating baseline; solar, battery and control; climate and cooling) were approved on 2026-11-20, Phase D (the energy community with real homes) on 2026-12-03 (D-063), and Phase E (the 2026 export price, uncertainty from the homes, a shared battery, the gap to the composite, site and summary) on the same day (D-069).
 
 ![The SuisseCL home page](docs/img/landing.jpg)
 

@@ -6,7 +6,7 @@ Extension after the Phase D gate (D-063). Authorisation, changes and the final s
 # Phase E — Firmer numbers and what would raise the value of sharing
 
 **Document type:** Agent execution specification
-**Status:** Authorised 2026-12-03 (D-064) on the owner's agreement to the five proposals below. Tasks E1 to E5 done on 2026-12-03; see `phase_e_completion_report.md`. Awaiting the gate.
+**Status:** Authorised 2026-12-03 (D-064) on the owner's agreement to the five proposals below. Tasks E1 to E5 done on 2026-12-03; see `phase_e_completion_report.md`. Phase E approved at the gate 2026-12-03 (D-069).
 **Builds on:** Phase D as approved (D-063). Phase D outputs may gain fields; no Phase D number changes without a new decision. Phases A to C stay frozen.
 
 ---

@@ -1,6 +1,6 @@
 # Phase E completion report — firmer numbers and what would raise the value of sharing
 
-**Status:** all five tasks done on 2026-12-03 on branch `phase-e`; awaiting the owner's gate. The two checkpoint decisions are taken (D-065, D-066; section 4).
+**Status:** all five tasks done on 2026-12-03 on branch `phase-e`; approved by the owner at the phase gate 2026-12-03 (D-069). The two checkpoint decisions are taken (D-065, D-066; section 4).
 **Plan:** `docs/phases/phase_e_plan.md` (authorised by D-064). Phase D numbers are unchanged; every Phase E output is additive.
 
 ## 1. Results
@@ -33,7 +33,7 @@
 2. **E3b (heat-pump control on the real PV homes): decided, D-066.** Not run; D5 stays on metered homes with assumed PV.
 3. **Retail tariff: done, D-067 (section 5), and the headline moved to 2026 prices, D-068 (section 6).**
 5. **Portfolio walk.** Stop 1 of the portfolio walk (a separate repository) still says "About 5 %" and "the export price matters more"; it should follow D-068 once the owner agrees to the change there.
-4. **Audit bundle and push.** Rebuild the audit bundle on a clean committed tree on the owner's machine (`PYTHONPATH=. cl/bin/python -I swiss/dashboard/build_bundle.py`, then `lint.py --check-fresh`), then push `phase-e`. Merging to `main` redeploys the site.
+4. **Audit bundle and push: done after the gate (D-069).** The audit bundle is rebuilt on a clean committed tree (`PYTHONPATH=. cl/bin/python -I swiss/dashboard/build_bundle.py`, then `lint.py --check-fresh`), and `phase-e` goes to `main` through a pull request. Merging it redeploys the site.
 
 ## 5. Follow-up: EKZ's 2026 prices on both sides of the meter (D-067)
 
